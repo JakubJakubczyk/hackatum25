@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+@theme {
+  --color-logi-dark: #101010;
+  --color-logi-surface: #1F1F1F;
+  --color-logi-teal: #00B8FC;
+  --color-logi-text: #FFFFFF;
+  --color-logi-subtext: #A0A0A0;
+  --font-sans: "Inter", sans-serif;
+}
+
+:root {
+  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+
+  color-scheme: dark;
+  color: var(--color-logi-text);
+  background-color: var(--color-logi-dark);
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@keyframes fallDown {
+  0% {
+    transform: translateY(0) scale(1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(120px) scale(0.5);
+    opacity: 0;
+  }
+}
+
+@keyframes floatToCenter {
+  0% {
+    transform: translate(0, 0) scale(1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(calc(-1 * var(--x)), calc(-1 * var(--y))) scale(0.3);
+    opacity: 0;
+  }
+}
+
+body {
+  margin: 0;
+  display: flex;
+  place-items: center;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+#root {
+  width: 100%;
+  height: 100vh;
+}
