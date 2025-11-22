@@ -610,60 +610,119 @@ const ChatInterface = ({ repairMode = false, selectedAction = null, selectedActi
             {/* Subtle glow instead of heavy gradient */}
             <div className={`absolute inset-0 bg-logi-teal/5 rounded-2xl blur-xl transition-opacity duration-500 ${isPromptStage ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`} />
 
-            <div className="flex flex-col gap-2 w-full">
-              {/* Action Name Input (Only visible in prompt stage) */}
-              {(() => {
-                console.log('🔍 Debug - isPromptStage:', isPromptStage, 'repairMode:', repairMode, 'actionType:', actionType, 'selectedApp:', selectedApp);
-                return null;
-              })()}
+            <div className="flex flex-col gap-3 w-full">
+              {/* Form Title (Only visible in prompt stage) */}
               {isPromptStage && !repairMode && (
-                <input
-                  type="text"
-                  value={actionName}
-                  onChange={(e) => setActionName(e.target.value)}
-                  placeholder="Name your action (e.g., Create New File)"
-                  className="w-full bg-logi-surface border border-white/10 rounded-xl py-2 px-4 text-white placeholder:text-logi-subtext/50 focus:outline-none focus:border-logi-teal/50 transition-colors text-sm mb-2"
-                />
+                <div className="bg-logi-surface/50 border border-white/10 rounded-2xl p-6 shadow-2xl backdrop-blur-sm">
+                  <h2 className="text-xl font-semibold text-white mb-4 flex items-center gap-2">
+                    <Sparkles className="w-5 h-5 text-logi-teal" />
+                    Create New Action
+                  </h2>
+
+                  {/* Action Name Field */}
+                  <div className="mb-4">
+                    <label className="block text-sm font-medium text-logi-subtext mb-2">
+                      Action Name <span className="text-red-400">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      value={actionName}
+                      onChange={(e) => setActionName(e.target.value)}
+                      placeholder="e.g., Create New File, Save All, Open Terminal"
+                      className="w-full bg-logi-dark/50 border border-white/10 rounded-xl py-3 px-4 text-white placeholder:text-logi-subtext/50 focus:outline-none focus:border-logi-teal/50 focus:ring-2 focus:ring-logi-teal/20 transition-all"
+                    />
+                  </div>
+
+                  {/* Description Field */}
+                  <div>
+                    <label className="block text-sm font-medium text-logi-subtext mb-2">
+                      Description <span className="text-red-400">*</span>
+                    </label>
+                    <div className="relative bg-logi-dark/50 border border-white/10 rounded-xl flex items-start p-3 shadow-lg">
+                      {/* Mic Button (Inside) */}
+                      <button
+                        onClick={handleMicClick}
+                        className={`
+                          relative group w-10 h-10 rounded-xl flex items-center justify-center mr-3 mt-0.5
+                          transition-all duration-300 shrink-0
+                          ${isListening ? 'bg-logi-teal text-white' : 'bg-white/5 text-logi-subtext hover:bg-white/10 hover:text-white'}
+                        `}
+                      >
+                        <Mic className="w-5 h-5" />
+                      </button>
+
+                      <textarea
+                        ref={textareaRef}
+                        value={inputText}
+                        onChange={(e) => {
+                          setInputText(e.target.value);
+                        }}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' && !e.shiftKey) {
+                            e.preventDefault();
+                            handleSend();
+                          }
+                        }}
+                        placeholder="Describe what this action should do... (e.g., Create a new file in the current directory)"
+                        className="flex-1 bg-transparent border-none outline-none text-white text-base placeholder:text-logi-subtext/50 resize-none py-2 h-auto min-h-[80px] max-h-[200px] scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent leading-relaxed"
+                        rows={3}
+                        style={{ height: 'auto' }}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Submit Button */}
+                  <button
+                    onClick={handleSend}
+                    disabled={!actionName.trim() || !inputText.trim()}
+                    className="w-full mt-4 py-3 rounded-xl bg-logi-teal text-white font-medium hover:bg-logi-teal/90 transition-all duration-300 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-logi-teal"
+                  >
+                    <Sparkles className="w-5 h-5" />
+                    Generate Action
+                  </button>
+                </div>
               )}
 
-              <div className="relative bg-logi-surface border border-white/10 rounded-2xl flex items-end p-3 shadow-2xl min-h-[56px]">
-                {/* Mic Button (Inside) */}
-                <button
-                  onClick={handleMicClick}
-                  className={`
+              {/* Original chat interface for repair mode */}
+              {repairMode && (
+                <div className="relative bg-logi-surface border border-white/10 rounded-2xl flex items-end p-3 shadow-2xl min-h-[56px]">
+                  <button
+                    onClick={handleMicClick}
+                    className={`
                       relative group w-10 h-10 rounded-xl flex items-center justify-center mr-3 mb-0.5
                       transition-all duration-300 shrink-0
                       ${isListening ? 'bg-logi-teal text-white' : 'bg-white/5 text-logi-subtext hover:bg-white/10 hover:text-white'}
                     `}
-                >
-                  <Mic className="w-5 h-5" />
-                </button>
+                  >
+                    <Mic className="w-5 h-5" />
+                  </button>
 
-                <textarea
-                  ref={textareaRef}
-                  value={inputText}
-                  onChange={(e) => {
-                    setInputText(e.target.value);
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' && !e.shiftKey) {
-                      e.preventDefault();
-                      handleSend();
-                    }
-                  }}
-                  placeholder={repairMode ? "Tell me how do you want to change this shortcut." : "Describe what this action should do..."}
-                  className="flex-1 bg-transparent border-none outline-none text-white text-lg placeholder:text-logi-subtext/50 resize-none py-2 h-auto min-h-[44px] max-h-[200px] scrollbar-hide leading-relaxed text-ellipsis overflow-hidden whitespace-pre-wrap"
-                  rows={1}
-                  style={{ height: 'auto' }}
-                />
+                  <textarea
+                    ref={textareaRef}
+                    value={inputText}
+                    onChange={(e) => {
+                      setInputText(e.target.value);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        handleSend();
+                      }
+                    }}
+                    placeholder="Tell me how do you want to change this shortcut."
+                    className="flex-1 bg-transparent border-none outline-none text-white text-lg placeholder:text-logi-subtext/50 resize-none py-2 h-auto min-h-[44px] max-h-[200px] scrollbar-hide leading-relaxed text-ellipsis overflow-hidden whitespace-pre-wrap"
+                    rows={1}
+                    style={{ height: 'auto' }}
+                  />
 
-                <button
-                  onClick={handleSend}
-                  className="p-2 rounded-xl bg-logi-teal text-white hover:bg-logi-teal/90 transition-all duration-300 ml-3 mb-0.5 shrink-0"
-                >
-                  <Check className="w-5 h-5" />
-                </button>
-              </div>
+                  <button
+                    onClick={handleSend}
+                    className="p-2 rounded-xl bg-logi-teal text-white hover:bg-logi-teal/90 transition-all duration-300 ml-3 mb-0.5 shrink-0"
+                  >
+                    <Check className="w-5 h-5" />
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </div>
