@@ -12,19 +12,19 @@ name: CursorPlugin
 displayName: Cursor Plugin
 
 # Short description of the plugin.
-description: {{DESCRIPTION}}
+description: A plugin to control Cursor
 
 # Name of the plugin library file.
 pluginFileName: CursorPlugin.dll
 
 # Plugin version.
-version: {{VERSION}}
+version: 1.0
 
 # Author of the plugin. The author can be a company or an individual developer.
-author: {{AUTHOR}}
+author: Logitech Studio
 
 # Copyright information.
-copyright: Copyright © 2025 {{AUTHOR}}. All rights reserved.
+copyright: Copyright © 2025 Logitech Studio. All rights reserved.
 
 
 # ==================================================================================================

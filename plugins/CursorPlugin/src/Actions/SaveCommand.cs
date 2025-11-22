@@ -31,14 +31,14 @@ namespace Loupedeck.CursorPlugin
                 
                 // For Microsoft Office apps (Excel, Word, etc.)
                 var officeScript = @"
-tell application ""{{APP_DISPLAY_NAME}}""
+tell application ""Cursor""
     save active document
 end tell";
 
                 // For web browsers
                 var browserScript = @"
 tell application ""System Events""
-    tell process ""{{APP_PROCESS_NAME}}""
+    tell process ""Cursor""
         keystroke ""s"" using {command down}
     end tell
 end tell";

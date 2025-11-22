@@ -11,10 +11,10 @@ namespace Loupedeck.CursorPlugin
         }
 
         // This method can be used to link the plugin to a Windows application.
-        protected override String GetProcessName() => "{{APP_PROCESS_NAME}}";
+        protected override String GetProcessName() => "Cursor";
 
         // This method can be used to link the plugin to a macOS application.
-        protected override String GetBundleName() => "{{APP_BUNDLE_ID}}";
+        protected override String GetBundleName() => "com.example.cursor";
 
         // This method can be used to check whether the application is installed or not.
         public override ClientApplicationStatus GetApplicationStatus() => ClientApplicationStatus.Unknown;

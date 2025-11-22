@@ -9,7 +9,7 @@ from pydantic import BaseModel
 from typing import Optional, Dict, Any, List
 import uvicorn
 
-from action_creator import PluginCreator
+from plugin_creator import PluginCreator
 
 # Initialize FastAPI app
 app = FastAPI(

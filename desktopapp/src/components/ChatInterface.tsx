@@ -539,8 +539,8 @@ const ChatInterface = ({ repairMode = false, selectedAction = null, selectedActi
               {/* Header */}
               <div className="flex items-center gap-3 mb-4">
                 <div className={`w-10 h-10 rounded-full flex items-center justify-center ${pipelineStatus.stage === 'Complete!' ? 'bg-green-500/20 text-green-400' :
-                    pipelineStatus.stage === 'Failed' || pipelineStatus.stage === 'Error' ? 'bg-red-500/20 text-red-400' :
-                      'bg-logi-teal/20 text-logi-teal'
+                  pipelineStatus.stage === 'Failed' || pipelineStatus.stage === 'Error' ? 'bg-red-500/20 text-red-400' :
+                    'bg-logi-teal/20 text-logi-teal'
                   }`}>
                   {pipelineStatus.isRunning ? (
                     <Loader2 className="w-6 h-6 animate-spin" />
@@ -563,8 +563,8 @@ const ChatInterface = ({ repairMode = false, selectedAction = null, selectedActi
                 <div className="w-full bg-white/5 rounded-full h-2 overflow-hidden">
                   <div
                     className={`h-full transition-all duration-500 ${pipelineStatus.stage === 'Complete!' ? 'bg-green-500' :
-                        pipelineStatus.stage === 'Failed' || pipelineStatus.stage === 'Error' ? 'bg-red-500' :
-                          'bg-logi-teal'
+                      pipelineStatus.stage === 'Failed' || pipelineStatus.stage === 'Error' ? 'bg-red-500' :
+                        'bg-logi-teal'
                       }`}
                     style={{ width: `${pipelineStatus.progress}%` }}
                   />
@@ -612,6 +612,10 @@ const ChatInterface = ({ repairMode = false, selectedAction = null, selectedActi
 
             <div className="flex flex-col gap-2 w-full">
               {/* Action Name Input (Only visible in prompt stage) */}
+              {(() => {
+                console.log('🔍 Debug - isPromptStage:', isPromptStage, 'repairMode:', repairMode, 'actionType:', actionType, 'selectedApp:', selectedApp);
+                return null;
+              })()}
               {isPromptStage && !repairMode && (
                 <input
                   type="text"

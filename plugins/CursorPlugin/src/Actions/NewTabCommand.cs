@@ -10,7 +10,7 @@ namespace Loupedeck.CursorPlugin
     {
         public NewTabCommand()
             : base(displayName: "New Tab", 
-                   description: "Opens a new tab in {{APP_DISPLAY_NAME}}", 
+                   description: "Opens a new tab in Cursor", 
                    groupName: "Cursor")
         {
         }
@@ -28,7 +28,7 @@ namespace Loupedeck.CursorPlugin
                 PluginLog.Warning("Keyboard shortcut failed, trying app-specific command...");
                 
                 var appleScript = @"
-tell application ""{{APP_DISPLAY_NAME}}""
+tell application ""Cursor""
     activate
     if (count of windows) is 0 then
         make new window
