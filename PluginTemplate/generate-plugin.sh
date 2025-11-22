@@ -12,37 +12,26 @@ BLUE='\033[0;34m'
 YELLOW='\033[1;33m'
 NC='\033[0m' # No Color
 
-# Check if jq is installed
-if ! command -v jq &> /dev/null; then
-    echo -e "${RED}Error: jq is required but not installed.${NC}"
-    echo "Install with: brew install jq"
+# Check arguments
+if [ $# -lt 2 ]; then
+    echo -e "${RED}Error: Missing arguments.${NC}"
+    echo "Usage: $0 targetAppName targetAppBundleId"
     exit 1
 fi
 
-# Load configuration
-CONFIG_FILE="plugin-config.json"
-if [ ! -f "$CONFIG_FILE" ]; then
-    echo -e "${RED}Error: $CONFIG_FILE not found${NC}"
-    echo "Please create $CONFIG_FILE based on plugin-config.example.json"
-    exit 1
-fi
+targetAppName="$1"
+targetAppBundleId="$2"
+
+# Assign values
+PLUGIN_NAME="$targetAppName"
+APP_BUNDLE_ID="$targetAppBundleId"
+APP_PROCESS_NAME="$targetAppName"
+APP_DISPLAY_NAME="$targetAppName"
+DESCRIPTION="A plugin to control ${targetAppName}"
+AUTHOR="Logitech Studio"
+VERSION="1.0"
 
 echo -e "${BLUE}📖 Reading plugin configuration...${NC}"
-
-# Read configuration values
-PLUGIN_NAME=$(jq -r '.pluginName' "$CONFIG_FILE")
-APP_BUNDLE_ID=$(jq -r '.appBundleId' "$CONFIG_FILE")
-APP_PROCESS_NAME=$(jq -r '.appProcessName' "$CONFIG_FILE")
-APP_DISPLAY_NAME=$(jq -r '.appDisplayName' "$CONFIG_FILE")
-DESCRIPTION=$(jq -r '.description' "$CONFIG_FILE")
-AUTHOR=$(jq -r '.author' "$CONFIG_FILE")
-VERSION=$(jq -r '.version' "$CONFIG_FILE")
-
-# Validate required fields
-if [ "$PLUGIN_NAME" == "null" ] || [ -z "$PLUGIN_NAME" ]; then
-    echo -e "${RED}Error: pluginName is required in $CONFIG_FILE${NC}"
-    exit 1
-fi
 
 echo -e "${GREEN}Plugin Name: ${PLUGIN_NAME}${NC}"
 echo -e "Bundle ID: ${APP_BUNDLE_ID}"

@@ -96,22 +96,22 @@ end tell");
             PluginLog.Info($"Started working on {issueKey}");
         }
 
-private void ShowChromeAlert(string message)
-{
-    var p = new Process();
-    p.StartInfo.FileName = "osascript";
-    p.StartInfo.Arguments = "-";
-    p.StartInfo.UseShellExecute = false;
-    p.StartInfo.RedirectStandardInput = true;
-    p.StartInfo.CreateNoWindow = true;
-    p.Start();
+        private void ShowChromeAlert(string message)
+        {
+            // ✅ Working Chrome alert
+            var p = new Process();
+            p.StartInfo.FileName = "osascript";
+            p.StartInfo.Arguments = "-";
+            p.StartInfo.UseShellExecute = false;
+            p.StartInfo.RedirectStandardInput = true;
+            p.StartInfo.CreateNoWindow = true;
+            p.Start();
 
-    p.StandardInput.Write($@"
+            p.StandardInput.Write($@"
 tell application ""Google Chrome""
-    activate
     tell active tab of front window to execute javascript ""alert('{message}');""
 end tell");
-    p.StandardInput.Close();
-}
+            p.StandardInput.Close();
+        }
     }
 }
