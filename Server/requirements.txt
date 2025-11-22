@@ -6,4 +6,4 @@ requests
 langchain
 langchain-openai
 pydantic
-openai
+langchain-google-genai
