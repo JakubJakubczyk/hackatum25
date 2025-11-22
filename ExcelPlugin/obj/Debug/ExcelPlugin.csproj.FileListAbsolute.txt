@@ -1,0 +1,14 @@
+C:\Users\ooknu\OneDrive\Dokumente\Arbeit & Praktika\Hackathons\hackatum2025\hackatum25\ExcelPlugin\obj\Debug\ExcelPlugin.csproj.AssemblyReference.cache
+C:\Users\ooknu\OneDrive\Dokumente\Arbeit & Praktika\Hackathons\hackatum2025\hackatum25\ExcelPlugin\obj\Debug\ExcelPlugin.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\ooknu\OneDrive\Dokumente\Arbeit & Praktika\Hackathons\hackatum2025\hackatum25\ExcelPlugin\obj\Debug\ExcelPlugin.AssemblyInfoInputs.cache
+C:\Users\ooknu\OneDrive\Dokumente\Arbeit & Praktika\Hackathons\hackatum2025\hackatum25\ExcelPlugin\obj\Debug\ExcelPlugin.AssemblyInfo.cs
+C:\Users\ooknu\OneDrive\Dokumente\Arbeit & Praktika\Hackathons\hackatum2025\hackatum25\ExcelPlugin\obj\Debug\ExcelPlugin.csproj.CoreCompileInputs.cache
+C:\Users\ooknu\OneDrive\Dokumente\Arbeit & Praktika\Hackathons\hackatum2025\hackatum25\ExcelPlugin\obj\Debug\ExcelPlugin.sourcelink.json
+C:\Users\ooknu\OneDrive\Dokumente\Arbeit & Praktika\Hackathons\hackatum2025\hackatum25\ExcelPlugin\bin\Debug\bin\ExcelPlugin.deps.json
+C:\Users\ooknu\OneDrive\Dokumente\Arbeit & Praktika\Hackathons\hackatum2025\hackatum25\ExcelPlugin\bin\Debug\bin\ExcelPlugin.dll
+C:\Users\ooknu\OneDrive\Dokumente\Arbeit & Praktika\Hackathons\hackatum2025\hackatum25\ExcelPlugin\bin\Debug\bin\ExcelPlugin.pdb
+C:\Users\ooknu\OneDrive\Dokumente\Arbeit & Praktika\Hackathons\hackatum2025\hackatum25\ExcelPlugin\obj\Debug\ExcelPlu.42402ACC.Up2Date
+C:\Users\ooknu\OneDrive\Dokumente\Arbeit & Praktika\Hackathons\hackatum2025\hackatum25\ExcelPlugin\obj\Debug\ExcelPlugin.dll
+C:\Users\ooknu\OneDrive\Dokumente\Arbeit & Praktika\Hackathons\hackatum2025\hackatum25\ExcelPlugin\obj\Debug\refint\ExcelPlugin.dll
+C:\Users\ooknu\OneDrive\Dokumente\Arbeit & Praktika\Hackathons\hackatum2025\hackatum25\ExcelPlugin\obj\Debug\ExcelPlugin.pdb
+C:\Users\ooknu\OneDrive\Dokumente\Arbeit & Praktika\Hackathons\hackatum2025\hackatum25\ExcelPlugin\obj\Debug\ref\ExcelPlugin.dll
