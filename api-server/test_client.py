@@ -18,44 +18,44 @@ class PluginAPIClient:
         response = requests.get(f"{self.base_url}/health")
         return response.json()
     
-    def create_plugin(
+    def add_action(
         self,
-        name: str,
-        description: str,
-        features: List[str],
-        template: str = "default"
+        app_name: str,
+        description: str
     ):
-        """Create a new plugin"""
+        """Generate a new action"""
         payload = {
-            "plugin_name": name,
-            "description": description,
-            "features": features,
-            "template": template
+            "app_name": app_name,
+            "description": description
         }
         
         response = requests.post(
-            f"{self.base_url}/api/v1/plugin/create",
+            f"{self.base_url}/api/v1/plugin/action",
             json=payload
         )
         return response.json()
     
-    def get_plugin_status(self, plugin_id: str):
-        """Get plugin status"""
-        response = requests.get(
-            f"{self.base_url}/api/v1/plugin/{plugin_id}"
+    def fix_action(
+        self,
+        code: str,
+        app_name: str,
+        description: str,
+        logs: str,
+        error_description: str
+    ):
+        """Fix an existing action"""
+        payload = {
+            "code": code,
+            "app_name": app_name,
+            "description": description,
+            "logs": logs,
+            "error_description": error_description
+        }
+        
+        response = requests.post(
+            f"{self.base_url}/api/v1/plugin/action/fix",
+            json=payload
         )
-        return response.json()
-    
-    def delete_plugin(self, plugin_id: str):
-        """Delete a plugin"""
-        response = requests.delete(
-            f"{self.base_url}/api/v1/plugin/{plugin_id}"
-        )
-        return response.json()
-    
-    def list_templates(self):
-        """List available templates"""
-        response = requests.get(f"{self.base_url}/api/v1/templates")
         return response.json()
 
 
@@ -68,31 +68,24 @@ if __name__ == "__main__":
     print(json.dumps(client.health_check(), indent=2))
     print()
     
-    # List templates
-    print("=== Available Templates ===")
-    print(json.dumps(client.list_templates(), indent=2))
-    print()
-    
-    # Create a plugin
-    print("=== Creating Plugin ===")
-    result = client.create_plugin(
-        name="TestPlugin",
-        description="A test plugin for demonstration",
-        features=["feature1", "feature2", "feature3"],
-        template="default"
+    # Generate an action
+    print("=== Generating Action ===")
+    result = client.add_action(
+        app_name="Spotify",
+        description="Play the next track"
     )
     print(json.dumps(result, indent=2))
-    plugin_id = result.get("plugin_id")
-    print()
     
-    # Get plugin status
-    if plugin_id:
-        print("=== Plugin Status ===")
-        status = client.get_plugin_status(plugin_id)
-        print(json.dumps(status, indent=2))
-        print()
+    # Simulate a broken action and fix it
+    if result.get("success"):
+        print("\n=== Fixing Action ===")
+        broken_code = result["code"].replace("PluginLog.Info", "PluginLog.Typo") # Introduce a bug
         
-        # Delete plugin
-        print("=== Deleting Plugin ===")
-        delete_result = client.delete_plugin(plugin_id)
-        print(json.dumps(delete_result, indent=2))
+        fix_result = client.fix_action(
+            code=broken_code,
+            app_name="Spotify",
+            description="Play the next track",
+            logs="Error CS0117: 'PluginLog' does not contain a definition for 'Typo'",
+            error_description="The code fails to compile because of a typo in the logging method."
+        )
+        print(json.dumps(fix_result, indent=2))
