@@ -1,5 +1,0 @@
-events:
-  - name: workbookCreated
-    displayName: Workbook Created
-    description: Triggered when a new workbook is created
-

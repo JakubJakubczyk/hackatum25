@@ -1,5 +1,0 @@
-haptics:
-  workbookCreated:
-    DEFAULT: sharp_state_change
-    MX Master 3S: sharp_collision
-
