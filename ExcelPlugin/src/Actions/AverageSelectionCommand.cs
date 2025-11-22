@@ -1,12 +1,13 @@
 namespace Loupedeck.ExcelPlugin
 {
     using System;
+    using System.Runtime.InteropServices;
 
-    // Inserts AVERAGE formula for selected cells
+    // Inserts AVERAGE formula: First select the target cell, then activate command to select data range
     public class AverageSelectionCommand : PluginDynamicCommand
     {
         public AverageSelectionCommand()
-            : base(displayName: "Average Selection", description: "Inserts AVERAGE formula for selected cells", groupName: "Functions")
+            : base(displayName: "Average Selection", description: "Select target cell, then activate to choose data range for AVERAGE formula", groupName: "Functions")
         {
         }
 
@@ -15,23 +16,82 @@ namespace Loupedeck.ExcelPlugin
             try
             {
                 var excelApp = ExcelHelper.GetExcelApplication();
-                if (excelApp == null) return;
-
-                dynamic selection = ExcelHelper.GetSelection();
-                if (selection == null) return;
+                if (excelApp == null)
+                {
+                    PluginLog.Error("Could not get Excel application");
+                    return;
+                }
 
                 var (_, worksheet) = ExcelHelper.GetActiveWorkbookAndSheet();
-                if (worksheet == null) return;
+                if (worksheet == null)
+                {
+                    PluginLog.Error("Could not get active worksheet");
+                    return;
+                }
 
-                dynamic activeCell = worksheet.ActiveCell;
-                String selectionAddress = selection.Address;
-                activeCell.Formula = $"=AVERAGE({selectionAddress})";
+                dynamic targetCell = excelApp.ActiveCell;
+                if (targetCell == null)
+                {
+                    targetCell = excelApp.Selection;
+                }
                 
-                PluginLog.Info($"Inserted AVERAGE formula: =AVERAGE({selectionAddress})");
+                if (targetCell == null)
+                {
+                    PluginLog.Error("Could not get active cell");
+                    return;
+                }
+                
+                String targetCellAddress = targetCell.Address;
+                PluginLog.Info($"Target cell for AVERAGE formula: {targetCellAddress}");
+
+                dynamic selectedRange = excelApp.InputBox(
+                    "Select the data range for AVERAGE formula:",
+                    "AVERAGE Function - Select Range",
+                    "",
+                    -1,
+                    -1,
+                    "",
+                    "",
+                    8
+                );
+
+                if (selectedRange == null)
+                {
+                    PluginLog.Info("User cancelled range selection");
+                    return;
+                }
+                
+                try
+                {
+                    if (selectedRange is Boolean && !Convert.ToBoolean(selectedRange))
+                    {
+                        PluginLog.Info("User cancelled range selection");
+                        return;
+                    }
+                }
+                catch { }
+
+                String rangeAddress = selectedRange.Address;
+                PluginLog.Info($"Selected range: {rangeAddress}");
+
+                targetCell.Formula = $"=AVERAGE({rangeAddress})";
+                
+                PluginLog.Info($"Successfully inserted AVERAGE formula in {targetCellAddress}: =AVERAGE({rangeAddress})");
+            }
+            catch (COMException ex)
+            {
+                if (ex.HResult == -2146827284)
+                {
+                    PluginLog.Info("User cancelled range selection");
+                }
+                else
+                {
+                    PluginLog.Error(ex, "COM error inserting AVERAGE formula");
+                }
             }
             catch (Exception ex)
             {
-                PluginLog.Error(ex, "Error inserting AVERAGE formula");
+                PluginLog.Error(ex, $"Error inserting AVERAGE formula: {ex.Message}");
             }
         }
 

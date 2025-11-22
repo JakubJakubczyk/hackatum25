@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ExcelPlugin")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+52ce21a09ae98b624999517216d5122158ee0162")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e7aec04fd8de65ff0a241f449879a7b20d74f78a")]
 [assembly: System.Reflection.AssemblyProductAttribute("ExcelPlugin")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ExcelPlugin")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
