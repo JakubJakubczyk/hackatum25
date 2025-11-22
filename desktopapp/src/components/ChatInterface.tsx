@@ -36,6 +36,20 @@ const ChatInterface = ({ repairMode = false, selectedAction = null, selectedActi
   const [showAppList, setShowAppList] = useState(false);
   const [isFetchingApps, setIsFetchingApps] = useState(false);
 
+  // Pipeline Progress State
+  const [pipelineStatus, setPipelineStatus] = useState<{
+    isRunning: boolean;
+    stage: string;
+    progress: number;
+    logs: string[];
+    error?: string;
+  }>({
+    isRunning: false,
+    stage: '',
+    progress: 0,
+    logs: []
+  });
+
   // Fetch apps on mount
   useEffect(() => {
     const fetchApps = async () => {
@@ -278,8 +292,26 @@ const ChatInterface = ({ repairMode = false, selectedAction = null, selectedActi
         setInputText('');
         setActionName(''); // Reset action name
 
+        // Start pipeline with progress tracking
+        setPipelineStatus({
+          isRunning: true,
+          stage: 'Checking plugin...',
+          progress: 10,
+          logs: [`Starting pipeline for ${appName}`]
+        });
+
         try {
           console.log(`🚀 Starting pipeline for ${appName}: ${prompt} (Name: ${name})`);
+
+          // Simulate progress stages
+          setTimeout(() => {
+            setPipelineStatus(prev => ({
+              ...prev,
+              stage: 'Generating code with AI...',
+              progress: 30,
+              logs: [...prev.logs, 'Plugin checked', 'Calling AI to generate code...']
+            }));
+          }, 500);
 
           const response = await fetch('http://localhost:8000/api/v1/plugin/pipeline', {
             method: 'POST',
@@ -291,19 +323,57 @@ const ChatInterface = ({ repairMode = false, selectedAction = null, selectedActi
             })
           });
 
+          setPipelineStatus(prev => ({
+            ...prev,
+            stage: 'Building plugin...',
+            progress: 60,
+            logs: [...prev.logs, 'Code generated', 'Starting build...']
+          }));
+
           if (response.ok) {
             const data = await response.json();
             if (data.success) {
               console.log('✅ Pipeline Success!', data);
-              // Here we would ideally show a success message or update UI state
+              setPipelineStatus({
+                isRunning: false,
+                stage: 'Complete!',
+                progress: 100,
+                logs: [
+                  ...pipelineStatus.logs,
+                  `Build successful (${data.attempts} attempt${data.attempts > 1 ? 's' : ''})`,
+                  `Action "${name}" created`,
+                  'Plugin will reload in Loupedeck automatically'
+                ]
+              });
             } else {
               console.error('❌ Pipeline Failed:', data.logs);
+              setPipelineStatus({
+                isRunning: false,
+                stage: 'Failed',
+                progress: 100,
+                logs: [...pipelineStatus.logs, 'Build failed', data.logs],
+                error: `Failed after ${data.attempts} attempts`
+              });
             }
           } else {
             console.error('❌ Pipeline API Error:', response.statusText);
+            setPipelineStatus({
+              isRunning: false,
+              stage: 'Error',
+              progress: 100,
+              logs: [...pipelineStatus.logs, `API Error: ${response.statusText}`],
+              error: response.statusText
+            });
           }
         } catch (error) {
           console.error('❌ Pipeline Network Error:', error);
+          setPipelineStatus({
+            isRunning: false,
+            stage: 'Error',
+            progress: 100,
+            logs: [...pipelineStatus.logs, `Network Error: ${error}`],
+            error: String(error)
+          });
         }
       }
     }
@@ -462,8 +532,61 @@ const ChatInterface = ({ repairMode = false, selectedAction = null, selectedActi
           </div>
         )}
 
+        {/* Pipeline Progress UI */}
+        {pipelineStatus.isRunning || pipelineStatus.stage === 'Complete!' || pipelineStatus.stage === 'Failed' || pipelineStatus.stage === 'Error' ? (
+          <div className="flex-1 w-full max-w-2xl mx-auto overflow-y-auto scrollbar-hide pb-8">
+            <div className="bg-logi-surface border border-white/10 rounded-2xl p-6 shadow-2xl">
+              {/* Header */}
+              <div className="flex items-center gap-3 mb-4">
+                <div className={`w-10 h-10 rounded-full flex items-center justify-center ${pipelineStatus.stage === 'Complete!' ? 'bg-green-500/20 text-green-400' :
+                    pipelineStatus.stage === 'Failed' || pipelineStatus.stage === 'Error' ? 'bg-red-500/20 text-red-400' :
+                      'bg-logi-teal/20 text-logi-teal'
+                  }`}>
+                  {pipelineStatus.isRunning ? (
+                    <Loader2 className="w-6 h-6 animate-spin" />
+                  ) : pipelineStatus.stage === 'Complete!' ? (
+                    <Check className="w-6 h-6" />
+                  ) : (
+                    <span className="text-2xl">⚠️</span>
+                  )}
+                </div>
+                <div className="flex-1">
+                  <h3 className="text-lg font-semibold text-white">{pipelineStatus.stage}</h3>
+                  {pipelineStatus.error && (
+                    <p className="text-sm text-red-400">{pipelineStatus.error}</p>
+                  )}
+                </div>
+              </div>
+
+              {/* Progress Bar */}
+              <div className="mb-4">
+                <div className="w-full bg-white/5 rounded-full h-2 overflow-hidden">
+                  <div
+                    className={`h-full transition-all duration-500 ${pipelineStatus.stage === 'Complete!' ? 'bg-green-500' :
+                        pipelineStatus.stage === 'Failed' || pipelineStatus.stage === 'Error' ? 'bg-red-500' :
+                          'bg-logi-teal'
+                      }`}
+                    style={{ width: `${pipelineStatus.progress}%` }}
+                  />
+                </div>
+                <p className="text-xs text-logi-subtext mt-1 text-right">{pipelineStatus.progress}%</p>
+              </div>
+
+              {/* Logs */}
+              <div className="bg-black/30 rounded-lg p-4 max-h-60 overflow-y-auto scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent">
+                {pipelineStatus.logs.map((log, index) => (
+                  <div key={index} className="text-sm text-logi-subtext font-mono mb-1">
+                    <span className="text-logi-teal mr-2">›</span>
+                    {log}
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        ) : null}
+
         {/* Spacer to push input down in prompt stage if no chat history */}
-        {isPromptStage && <div className="flex-1" />}
+        {isPromptStage && !pipelineStatus.isRunning && <div className="flex-1" />}
 
         {/* Input Area (Step 2) */}
         {/* Visible if hasStarted OR isPromptStage */}
