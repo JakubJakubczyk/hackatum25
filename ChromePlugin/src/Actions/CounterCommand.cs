@@ -1,4 +1,4 @@
-namespace Loupedeck.TutorialPlugin
+namespace Loupedeck.ChromePlugin
 {
     using System;
 

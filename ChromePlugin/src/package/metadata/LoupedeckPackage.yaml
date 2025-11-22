@@ -6,16 +6,16 @@
 type: plugin4
 
 # Name that identifies the plugin.
-name: Tutorial
+name: ChromePlugin
 
 # Plugin name that is shown to the user.
-displayName: Tutorial
+displayName: Chrome Plugin
 
 # Short description of the plugin.
-description: Add a short description of the plugin here.
+description: A plugin to control Google Chrome.
 
 # Name of the plugin library file.
-pluginFileName: TutorialPlugin.dll
+pluginFileName: ChromePlugin.dll
 
 # Plugin version.
 version: 1.0
@@ -52,10 +52,10 @@ supportedDevices:
 pluginCapabilities:
     - HasHapticMapping
     # Uncomment the following line if this plugin is an application plugin.
-    #- HasApplication
+    - HasApplication
 
     # Uncomment the following line if the plugin sends keyboard shortcuts to the target application.
-    #- ActivatesApplication
+    - ActivatesApplication
 
 # Minimum Loupedeck version supported by the plugin.
 minimumLoupedeckVersion: 6.0
