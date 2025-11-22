@@ -1,0 +1,13 @@
+/Users/walid/Desktop/hktm/hackatum25/JiraPlugin/bin/Debug/bin/JiraPlugin.deps.json
+/Users/walid/Desktop/hktm/hackatum25/JiraPlugin/bin/Debug/bin/JiraPlugin.dll
+/Users/walid/Desktop/hktm/hackatum25/JiraPlugin/bin/Debug/bin/JiraPlugin.pdb
+/Users/walid/Desktop/hktm/hackatum25/JiraPlugin/obj/Debug/JiraPlugin.csproj.AssemblyReference.cache
+/Users/walid/Desktop/hktm/hackatum25/JiraPlugin/obj/Debug/JiraPlugin.GeneratedMSBuildEditorConfig.editorconfig
+/Users/walid/Desktop/hktm/hackatum25/JiraPlugin/obj/Debug/JiraPlugin.AssemblyInfoInputs.cache
+/Users/walid/Desktop/hktm/hackatum25/JiraPlugin/obj/Debug/JiraPlugin.AssemblyInfo.cs
+/Users/walid/Desktop/hktm/hackatum25/JiraPlugin/obj/Debug/JiraPlugin.csproj.CoreCompileInputs.cache
+/Users/walid/Desktop/hktm/hackatum25/JiraPlugin/obj/Debug/JiraPlugin.csproj.Up2Date
+/Users/walid/Desktop/hktm/hackatum25/JiraPlugin/obj/Debug/JiraPlugin.dll
+/Users/walid/Desktop/hktm/hackatum25/JiraPlugin/obj/Debug/refint/JiraPlugin.dll
+/Users/walid/Desktop/hktm/hackatum25/JiraPlugin/obj/Debug/JiraPlugin.pdb
+/Users/walid/Desktop/hktm/hackatum25/JiraPlugin/obj/Debug/ref/JiraPlugin.dll
