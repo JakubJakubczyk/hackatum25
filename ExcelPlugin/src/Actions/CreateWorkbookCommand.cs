@@ -9,7 +9,7 @@ namespace Loupedeck.ExcelPlugin
     {
         // Initializes the command class.
         public CreateWorkbookCommand()
-            : base(displayName: "New Workbook", description: "Opens Excel, creates a new workbook, and sets A1", groupName: "Excel")
+            : base(displayName: "New Workbook", description: "Creates a new blank Excel workbook", groupName: "File")
         {
         }
 
@@ -37,14 +37,7 @@ namespace Loupedeck.ExcelPlugin
                 dynamic workbooks = excelApp.Workbooks;
                 dynamic workbook = workbooks.Add();
                 
-                // Get the active worksheet
-                dynamic worksheet = workbook.ActiveSheet;
-                
-                // Set the value in cell A1
-                dynamic range = worksheet.Range("A1");
-                range.Value = "This Excel-Plugin is amazing!";
-                
-                PluginLog.Info("Successfully created workbook and set A1 value");
+                PluginLog.Info("Successfully created new workbook");
             }
             catch (COMException ex)
             {
@@ -58,7 +51,7 @@ namespace Loupedeck.ExcelPlugin
 
         // This method is called when Loupedeck needs to show the command on the console or the UI.
         protected override String GetCommandDisplayName(String actionParameter, PluginImageSize imageSize) =>
-            "New Workbook\nSet A1";
+            "New\nWorkbook";
     }
 }
 
