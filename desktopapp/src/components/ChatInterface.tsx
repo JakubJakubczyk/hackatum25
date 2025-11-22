@@ -30,6 +30,7 @@ const ChatInterface = ({ repairMode = false, selectedAction = null, selectedActi
   const [actionType, setActionType] = useState<'application' | 'general'>('application');
   const [selectedApp, setSelectedApp] = useState<{ name: string; path: string; bundleId?: string } | null>(null);
   const [appSearchQuery, setAppSearchQuery] = useState('');
+  const [actionName, setActionName] = useState(''); // New state for Action Name
   const [availableApps, setAvailableApps] = useState<Array<{ name: string; path: string }>>([]);
   const [filteredApps, setFilteredApps] = useState<Array<{ name: string; path: string }>>([]);
   const [showAppList, setShowAppList] = useState(false);
@@ -69,14 +70,51 @@ const ChatInterface = ({ repairMode = false, selectedAction = null, selectedActi
   const handleAppSelect = async (app: { name: string; path: string }) => {
     setAppSearchQuery(app.name);
     setShowAppList(false);
-    
+
     // Get Bundle ID
     let bundleId;
     if (window.electronAPI) {
       bundleId = await window.electronAPI.getAppBundleId(app.name);
     }
-    
+
     setSelectedApp({ ...app, bundleId: bundleId || undefined });
+
+    // Check and Create Plugin Logic
+    try {
+      // 1. Check if plugin exists
+      const checkResponse = await fetch(`http://localhost:8000/api/v1/plugin/check/${encodeURIComponent(app.name)}`);
+      if (checkResponse.ok) {
+        const checkData = await checkResponse.json();
+
+        if (!checkData.exists) {
+          console.log(`Plugin for ${app.name} does not exist. Creating...`);
+          // Show some loading indicator if possible, or just log for now
+          // Ideally we'd have a "creating plugin..." state
+
+          // 2. Create plugin
+          const createResponse = await fetch('http://localhost:8000/api/v1/plugin/create', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ app_name: app.name })
+          });
+
+          if (createResponse.ok) {
+            const createData = await createResponse.json();
+            if (createData.success) {
+              console.log(`✅ Plugin created for ${app.name} at ${createData.path}`);
+            } else {
+              console.error('Failed to create plugin:', createData);
+            }
+          } else {
+            console.error('Failed to create plugin: API error');
+          }
+        } else {
+          console.log(`ℹ️ Plugin for ${app.name} already exists.`);
+        }
+      }
+    } catch (error) {
+      console.error('Error checking/creating plugin:', error);
+    }
   };
 
   // Handle General Selection
@@ -117,7 +155,7 @@ const ChatInterface = ({ repairMode = false, selectedAction = null, selectedActi
         // Slower fall: Increased duration
         // Old: 8-15s
         // New: 12-20s
-        duration: 12 + Math.random() * 8 
+        duration: 12 + Math.random() * 8
       };
 
       setBackgroundParticles(prev => [...prev, newParticle]);
@@ -133,7 +171,7 @@ const ChatInterface = ({ repairMode = false, selectedAction = null, selectedActi
 
   const handleMicClick = async () => {
     console.log('Mic button clicked');
-    
+
     // Check if speech recognition is available
     const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
     if (!SpeechRecognition) {
@@ -163,7 +201,7 @@ const ChatInterface = ({ repairMode = false, selectedAction = null, selectedActi
     console.log('Creating speech recognition instance...');
     const recognition = new SpeechRecognition();
     recognitionRef.current = recognition;
-    
+
     // Simpler configuration
     recognition.continuous = false; // Changed back to false for testing
     recognition.interimResults = false;
@@ -185,7 +223,7 @@ const ChatInterface = ({ repairMode = false, selectedAction = null, selectedActi
     recognition.onerror = (event: any) => {
       console.error('❌ Speech recognition error:', event.error, event);
       let errorMessage = `Speech recognition error: ${event.error}`;
-      
+
       if (event.error === 'network') {
         errorMessage = 'Network error: Cannot connect to speech recognition service. Please check your internet connection.';
       } else if (event.error === 'not-allowed') {
@@ -195,7 +233,7 @@ const ChatInterface = ({ repairMode = false, selectedAction = null, selectedActi
       } else if (event.error === 'audio-capture') {
         errorMessage = 'No microphone found. Please connect a microphone.';
       }
-      
+
       alert(errorMessage);
       setIsListening(false);
     };
@@ -224,26 +262,49 @@ const ChatInterface = ({ repairMode = false, selectedAction = null, selectedActi
   const isPromptStage = repairMode || (actionType === 'general') || (actionType === 'application' && selectedApp !== null);
 
   // Update handleSend to handle new workflow
-  const handleSend = () => {
+  const handleSend = async () => {
     if (inputText.trim()) {
       if (repairMode && onCloseRepair) {
         console.log('Repairing action:', selectedAction, 'with instruction:', inputText);
         onCloseRepair();
         setInputText('');
       } else if (isPromptStage) {
-        // Handle Action Creation - Create JSON payload
-        const actionPayload = {
-          appName: selectedApp?.name || '',
-          bundleId: selectedApp?.bundleId || '',
-          actionPrompt: inputText.trim()
-        };
-        
-        console.log('=== ACTION PAYLOAD ===');
-        console.log(JSON.stringify(actionPayload, null, 2));
-        console.log('======================');
-        
+        // Handle Action Creation - Call Pipeline API
+        const prompt = inputText.trim();
+        const appName = selectedApp?.name || '';
+        const name = actionName.trim() || 'NewAction'; // Default if empty
+
         setHasStarted(true);
         setInputText('');
+        setActionName(''); // Reset action name
+
+        try {
+          console.log(`🚀 Starting pipeline for ${appName}: ${prompt} (Name: ${name})`);
+
+          const response = await fetch('http://localhost:8000/api/v1/plugin/pipeline', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              app_name: appName,
+              description: prompt,
+              action_name: name
+            })
+          });
+
+          if (response.ok) {
+            const data = await response.json();
+            if (data.success) {
+              console.log('✅ Pipeline Success!', data);
+              // Here we would ideally show a success message or update UI state
+            } else {
+              console.error('❌ Pipeline Failed:', data.logs);
+            }
+          } else {
+            console.error('❌ Pipeline API Error:', response.statusText);
+          }
+        } catch (error) {
+          console.error('❌ Pipeline Network Error:', error);
+        }
       }
     }
   };
@@ -252,12 +313,12 @@ const ChatInterface = ({ repairMode = false, selectedAction = null, selectedActi
     <div className="flex-1 h-screen bg-logi-dark flex flex-col relative overflow-hidden">
       {/* Background Ambient Glow */}
       <div className="absolute top-[-20%] right-[-10%] w-[600px] h-[600px] bg-logi-teal/5 rounded-full blur-[120px] pointer-events-none" />
-      
+
       {/* Background Action Rain */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden z-0">
         {backgroundParticles.map((particle) => {
-           // ... (keep existing particle rendering) ...
-           const icons = [
+          // ... (keep existing particle rendering) ...
+          const icons = [
             <Code className="w-8 h-8 text-gray-500" />,
             <Mail className="w-8 h-8 text-gray-500" />,
             <Calendar className="w-8 h-8 text-gray-500" />,
@@ -268,7 +329,7 @@ const ChatInterface = ({ repairMode = false, selectedAction = null, selectedActi
             <Music className="w-8 h-8 text-gray-500" />
           ];
           const randomIcon = icons[particle.id % icons.length];
-          
+
           return (
             <div
               key={particle.id}
@@ -286,16 +347,16 @@ const ChatInterface = ({ repairMode = false, selectedAction = null, selectedActi
           );
         })}
       </div>
-      
+
       {/* Repair Mode Card Overlay */}
-      <div 
+      <div
         className={`absolute top-0 left-0 right-0 z-30 flex justify-center transition-all duration-500 ease-out ${repairMode ? 'translate-y-8 opacity-100' : '-translate-y-full opacity-0'}`}
       >
         <div className="bg-logi-surface border border-white/10 rounded-2xl p-6 shadow-2xl max-w-lg w-full mx-4 relative overflow-hidden">
           <div className="absolute top-0 left-0 w-1 h-full bg-logi-teal" />
           <div className="flex justify-between items-start mb-2">
             <h3 className="text-lg font-semibold text-white">Repair Action</h3>
-            <button 
+            <button
               onClick={onCloseRepair}
               className="text-logi-subtext hover:text-white transition-colors"
             >
@@ -315,7 +376,7 @@ const ChatInterface = ({ repairMode = false, selectedAction = null, selectedActi
 
       {/* Main Content */}
       <div className={`flex-1 flex flex-col w-full max-w-4xl mx-auto z-10 transition-all duration-500 p-8 ${hasStarted || isPromptStage ? 'justify-between' : 'justify-center items-center'}`}>
-        
+
         {/* Step 1: Action Type Selection (Only when !hasStarted AND !isPromptStage) */}
         {!hasStarted && !isPromptStage && (
           <div className="w-full max-w-xl animate-fade-in space-y-8">
@@ -328,61 +389,61 @@ const ChatInterface = ({ repairMode = false, selectedAction = null, selectedActi
 
             {/* Toggle / Selection */}
             <div className="flex flex-col gap-4">
-               {/* Type Toggle */}
-               <div className="flex bg-white/5 p-1 rounded-xl self-center">
-                  <button
-                    onClick={() => { setActionType('application'); setAppSearchQuery(''); }}
-                    className={`px-6 py-2 rounded-lg text-sm font-medium transition-all duration-300 ${actionType === 'application' ? 'bg-logi-teal text-white shadow-lg' : 'text-logi-subtext hover:text-white'}`}
-                  >
-                    Application-wide action
-                  </button>
-                  <button
-                    onClick={handleGeneralSelect}
-                    className={`px-6 py-2 rounded-lg text-sm font-medium transition-all duration-300 ${actionType === 'general' ? 'bg-logi-teal text-white shadow-lg' : 'text-logi-subtext hover:text-white'}`}
-                  >
-                    General action
-                  </button>
-               </div>
+              {/* Type Toggle */}
+              <div className="flex bg-white/5 p-1 rounded-xl self-center">
+                <button
+                  onClick={() => { setActionType('application'); setAppSearchQuery(''); }}
+                  className={`px-6 py-2 rounded-lg text-sm font-medium transition-all duration-300 ${actionType === 'application' ? 'bg-logi-teal text-white shadow-lg' : 'text-logi-subtext hover:text-white'}`}
+                >
+                  Application-wide action
+                </button>
+                <button
+                  onClick={handleGeneralSelect}
+                  className={`px-6 py-2 rounded-lg text-sm font-medium transition-all duration-300 ${actionType === 'general' ? 'bg-logi-teal text-white shadow-lg' : 'text-logi-subtext hover:text-white'}`}
+                >
+                  General action
+                </button>
+              </div>
 
-               {/* Application Search (Only if Application type) */}
-               {actionType === 'application' && (
-                 <div className="relative w-full max-w-md mx-auto">
-                   <div className="relative">
-                     {isFetchingApps ? (
-                       <Loader2 className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-logi-subtext animate-spin" />
-                     ) : (
-                       <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-logi-subtext" />
-                     )}
-                     <input
-                       type="text"
-                       value={appSearchQuery}
-                       onChange={(e) => setAppSearchQuery(e.target.value)}
-                       placeholder={isFetchingApps ? "Loading apps..." : "Search for an application..."}
-                       className="w-full bg-logi-surface border border-white/10 rounded-xl py-3 pl-10 pr-4 text-white placeholder:text-logi-subtext/50 focus:outline-none focus:border-logi-teal/50 transition-colors"
-                     />
-                   </div>
-                   
-                   {/* App Dropdown */}
-                   {showAppList && filteredApps.length > 0 && (
-                     <div className="absolute top-full left-0 right-0 mt-2 bg-logi-surface/95 backdrop-blur-sm border border-white/10 rounded-xl shadow-2xl max-h-60 overflow-y-auto z-50 animate-in fade-in zoom-in-95 duration-200">
-                       {filteredApps.map((app, index) => (
-                         <button
-                           key={app.path}
-                           onClick={() => handleAppSelect(app)}
-                           className={`w-full flex items-center gap-3 px-4 py-3 hover:bg-white/5 text-left transition-all duration-200 ${index !== filteredApps.length - 1 ? 'border-b border-white/5' : ''}`}
-                         >
-                           <div className="w-10 h-10 rounded-lg bg-white/10 flex items-center justify-center text-white shrink-0">
-                             <span className="text-sm font-bold">{app.name.substring(0, 2).toUpperCase()}</span>
-                           </div>
-                           <div className="flex-1 min-w-0">
-                             <p className="text-sm font-medium text-white truncate">{app.name}</p>
-                           </div>
-                         </button>
-                       ))}
-                     </div>
-                   )}
-                 </div>
-               )}
+              {/* Application Search (Only if Application type) */}
+              {actionType === 'application' && (
+                <div className="relative w-full max-w-md mx-auto">
+                  <div className="relative">
+                    {isFetchingApps ? (
+                      <Loader2 className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-logi-subtext animate-spin" />
+                    ) : (
+                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-logi-subtext" />
+                    )}
+                    <input
+                      type="text"
+                      value={appSearchQuery}
+                      onChange={(e) => setAppSearchQuery(e.target.value)}
+                      placeholder={isFetchingApps ? "Loading apps..." : "Search for an application..."}
+                      className="w-full bg-logi-surface border border-white/10 rounded-xl py-3 pl-10 pr-4 text-white placeholder:text-logi-subtext/50 focus:outline-none focus:border-logi-teal/50 transition-colors"
+                    />
+                  </div>
+
+                  {/* App Dropdown */}
+                  {showAppList && filteredApps.length > 0 && (
+                    <div className="absolute top-full left-0 right-0 mt-2 bg-logi-surface/95 backdrop-blur-sm border border-white/10 rounded-xl shadow-2xl max-h-60 overflow-y-auto z-50 animate-in fade-in zoom-in-95 duration-200">
+                      {filteredApps.map((app, index) => (
+                        <button
+                          key={app.path}
+                          onClick={() => handleAppSelect(app)}
+                          className={`w-full flex items-center gap-3 px-4 py-3 hover:bg-white/5 text-left transition-all duration-200 ${index !== filteredApps.length - 1 ? 'border-b border-white/5' : ''}`}
+                        >
+                          <div className="w-10 h-10 rounded-lg bg-white/10 flex items-center justify-center text-white shrink-0">
+                            <span className="text-sm font-bold">{app.name.substring(0, 2).toUpperCase()}</span>
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-sm font-medium text-white truncate">{app.name}</p>
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           </div>
         )}
@@ -390,28 +451,28 @@ const ChatInterface = ({ repairMode = false, selectedAction = null, selectedActi
         {/* Chat History (Only when hasStarted AND !isPromptStage) */}
         {hasStarted && !isPromptStage && (
           <div className="flex-1 w-full overflow-y-auto scrollbar-hide pb-8">
-             <div className="flex gap-4 mb-8">
-                <div className="w-8 h-8 rounded-full bg-logi-teal flex items-center justify-center shrink-0">
-                    <Sparkles className="w-5 h-5 text-white" />
-                </div>
-                <div className="bg-logi-surface p-4 rounded-2xl rounded-tl-none max-w-lg">
-                    <p className="text-logi-subtext">I can help you set up that macro. What key combination would you like to bind it to?</p>
-                </div>
-             </div>
+            <div className="flex gap-4 mb-8">
+              <div className="w-8 h-8 rounded-full bg-logi-teal flex items-center justify-center shrink-0">
+                <Sparkles className="w-5 h-5 text-white" />
+              </div>
+              <div className="bg-logi-surface p-4 rounded-2xl rounded-tl-none max-w-lg">
+                <p className="text-logi-subtext">I can help you set up that macro. What key combination would you like to bind it to?</p>
+              </div>
+            </div>
           </div>
         )}
-        
+
         {/* Spacer to push input down in prompt stage if no chat history */}
         {isPromptStage && <div className="flex-1" />}
 
         {/* Input Area (Step 2) */}
         {/* Visible if hasStarted OR isPromptStage */}
         <div className={`w-full max-w-3xl relative transition-all duration-500 ${!hasStarted && !isPromptStage ? 'translate-y-20 opacity-0 pointer-events-none' : 'translate-y-0 opacity-100'}`}>
-          
+
           {/* Selected Context Indicator (Above Input) */}
           {isPromptStage && !repairMode && (
             <div className="absolute -top-12 left-0 flex items-center gap-2 animate-fade-in">
-              <button 
+              <button
                 onClick={handleResetSelection}
                 className="flex items-center gap-2 px-3 py-1.5 bg-white/5 hover:bg-white/10 rounded-lg text-xs font-medium text-logi-subtext hover:text-white transition-colors border border-white/5"
               >
@@ -425,44 +486,57 @@ const ChatInterface = ({ repairMode = false, selectedAction = null, selectedActi
           <div className="relative group z-20">
             {/* Subtle glow instead of heavy gradient */}
             <div className={`absolute inset-0 bg-logi-teal/5 rounded-2xl blur-xl transition-opacity duration-500 ${isPromptStage ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`} />
-            
-            <div className="relative bg-logi-surface border border-white/10 rounded-2xl flex items-end p-3 shadow-2xl min-h-[56px]">
-              {/* Mic Button (Inside) */}
-              <button 
-                onClick={handleMicClick}
-                className={`
-                  relative group w-10 h-10 rounded-xl flex items-center justify-center mr-3 mb-0.5
-                  transition-all duration-300 shrink-0
-                  ${isListening ? 'bg-logi-teal text-white' : 'bg-white/5 text-logi-subtext hover:bg-white/10 hover:text-white'}
-                `}
-              >
-                <Mic className="w-5 h-5" />
-              </button>
 
-              <textarea
-                ref={textareaRef}
-                value={inputText}
-                onChange={(e) => {
-                  setInputText(e.target.value);
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' && !e.shiftKey) {
-                    e.preventDefault();
-                    handleSend();
-                  }
-                }}
-                placeholder={repairMode ? "Tell me how do you want to change this shortcut." : "Describe the action you want to create..."}
-                className="flex-1 bg-transparent border-none outline-none text-white text-lg placeholder:text-logi-subtext/50 resize-none py-2 h-auto min-h-[44px] max-h-[200px] scrollbar-hide leading-relaxed text-ellipsis overflow-hidden whitespace-pre-wrap"
-                rows={1}
-                style={{ height: 'auto' }}
-              />
+            <div className="flex flex-col gap-2 w-full">
+              {/* Action Name Input (Only visible in prompt stage) */}
+              {isPromptStage && !repairMode && (
+                <input
+                  type="text"
+                  value={actionName}
+                  onChange={(e) => setActionName(e.target.value)}
+                  placeholder="Name your action (e.g., Create New File)"
+                  className="w-full bg-logi-surface border border-white/10 rounded-xl py-2 px-4 text-white placeholder:text-logi-subtext/50 focus:outline-none focus:border-logi-teal/50 transition-colors text-sm mb-2"
+                />
+              )}
 
-              <button 
-                onClick={handleSend}
-                className="p-2 rounded-xl bg-logi-teal text-white hover:bg-logi-teal/90 transition-all duration-300 ml-3 mb-0.5 shrink-0"
-              >
-                <Check className="w-5 h-5" />
-              </button>
+              <div className="relative bg-logi-surface border border-white/10 rounded-2xl flex items-end p-3 shadow-2xl min-h-[56px]">
+                {/* Mic Button (Inside) */}
+                <button
+                  onClick={handleMicClick}
+                  className={`
+                      relative group w-10 h-10 rounded-xl flex items-center justify-center mr-3 mb-0.5
+                      transition-all duration-300 shrink-0
+                      ${isListening ? 'bg-logi-teal text-white' : 'bg-white/5 text-logi-subtext hover:bg-white/10 hover:text-white'}
+                    `}
+                >
+                  <Mic className="w-5 h-5" />
+                </button>
+
+                <textarea
+                  ref={textareaRef}
+                  value={inputText}
+                  onChange={(e) => {
+                    setInputText(e.target.value);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                      e.preventDefault();
+                      handleSend();
+                    }
+                  }}
+                  placeholder={repairMode ? "Tell me how do you want to change this shortcut." : "Describe what this action should do..."}
+                  className="flex-1 bg-transparent border-none outline-none text-white text-lg placeholder:text-logi-subtext/50 resize-none py-2 h-auto min-h-[44px] max-h-[200px] scrollbar-hide leading-relaxed text-ellipsis overflow-hidden whitespace-pre-wrap"
+                  rows={1}
+                  style={{ height: 'auto' }}
+                />
+
+                <button
+                  onClick={handleSend}
+                  className="p-2 rounded-xl bg-logi-teal text-white hover:bg-logi-teal/90 transition-all duration-300 ml-3 mb-0.5 shrink-0"
+                >
+                  <Check className="w-5 h-5" />
+                </button>
+              </div>
             </div>
           </div>
         </div>
