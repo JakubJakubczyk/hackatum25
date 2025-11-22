@@ -1,0 +1,14 @@
+/Users/swss/hackatum25/AntigravityPlugin/bin/Debug/bin/AntigravityPlugin.deps.json
+/Users/swss/hackatum25/AntigravityPlugin/bin/Debug/bin/AntigravityPlugin.dll
+/Users/swss/hackatum25/AntigravityPlugin/bin/Debug/bin/AntigravityPlugin.pdb
+/Users/swss/hackatum25/AntigravityPlugin/src/obj/Debug/AntigravityPlugin.csproj.AssemblyReference.cache
+/Users/swss/hackatum25/AntigravityPlugin/src/obj/Debug/AntigravityPlugin.GeneratedMSBuildEditorConfig.editorconfig
+/Users/swss/hackatum25/AntigravityPlugin/src/obj/Debug/AntigravityPlugin.AssemblyInfoInputs.cache
+/Users/swss/hackatum25/AntigravityPlugin/src/obj/Debug/AntigravityPlugin.AssemblyInfo.cs
+/Users/swss/hackatum25/AntigravityPlugin/src/obj/Debug/AntigravityPlugin.csproj.CoreCompileInputs.cache
+/Users/swss/hackatum25/AntigravityPlugin/src/obj/Debug/AntigravityPlugin.sourcelink.json
+/Users/swss/hackatum25/AntigravityPlugin/src/obj/Debug/Antigrav.AC0B274C.Up2Date
+/Users/swss/hackatum25/AntigravityPlugin/src/obj/Debug/AntigravityPlugin.dll
+/Users/swss/hackatum25/AntigravityPlugin/src/obj/Debug/refint/AntigravityPlugin.dll
+/Users/swss/hackatum25/AntigravityPlugin/src/obj/Debug/AntigravityPlugin.pdb
+/Users/swss/hackatum25/AntigravityPlugin/src/obj/Debug/ref/AntigravityPlugin.dll
