@@ -26,11 +26,17 @@
 
 @keyframes fallDown {
   0% {
-    transform: translateY(0) scale(1);
-    opacity: 0.9;
+    transform: translateY(0) scale(0.8) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.15;
+  }
+  90% {
+    opacity: 0.15;
   }
   100% {
-    transform: translateY(120px) scale(0.5);
+    transform: translateY(110vh) scale(0.8) rotate(360deg);
     opacity: 0;
   }
 }
@@ -40,8 +46,11 @@
     transform: translate(0, 0) scale(1);
     opacity: 0.9;
   }
+  50% {
+    opacity: 0.6;
+  }
   100% {
-    transform: translate(calc(-1 * var(--x)), calc(-1 * var(--y))) scale(0.3);
+    transform: translate(-50%, -50%) scale(0.3);
     opacity: 0;
   }
 }
@@ -57,4 +66,12 @@ body {
 #root {
   width: 100%;
   height: 100vh;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+    display: none;
+}
+.scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
 }

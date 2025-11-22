@@ -1,5 +1,6 @@
+import React, { useState, useEffect, useRef } from 'react';
 import { 
-  Folder, Slack, FileSpreadsheet, ChevronRight, Chrome, Code, Palette, Mail, 
+  Folder, Slack, FileSpreadsheet, MoreHorizontal, Chrome, Code, Palette, Mail, 
   MessageSquare, Calendar, FileText, Music, Video, Package, Database, Terminal,
   Figma, Github, Gitlab, Trello, Zap, Cloud, HardDrive, Folder as FolderIcon,
   Image, Film, Headphones, Mic, Camera, Printer, Monitor, Smartphone, Tablet,
@@ -7,10 +8,46 @@ import {
   BookOpen, Bookmark, Clock, Bell, Star, Heart, Flag, Tag, Filter, Layout,
   Grid, List, Table, BarChart, PieChart, TrendingUp, Activity, Cpu, Server,
   Wifi, Bluetooth, Battery, Power, Lock, Unlock, Eye, EyeOff, User, Users,
-  UserPlus, MessageCircle, Send, Paperclip, Link, ExternalLink, Copy, Clipboard
+  UserPlus, MessageCircle, Send, Paperclip, Link, ExternalLink, Copy, Clipboard,
+  Wrench, File
 } from 'lucide-react';
 
-const RecentActions = () => {
+interface RecentActionsProps {
+  onRepair?: (actionName: string, icon: React.ReactNode) => void;
+}
+
+const RecentActions = ({ onRepair }: RecentActionsProps) => {
+  const [activeMenu, setActiveMenu] = useState<string | null>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  // Close menu when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setActiveMenu(null);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, []);
+
+  const handleMenuClick = (e: React.MouseEvent, actionId: string) => {
+    e.stopPropagation();
+    setActiveMenu(activeMenu === actionId ? null : actionId);
+  };
+
+  // Update handleActionClick to pass icon
+  const handleActionClick = (action: string, actionName: string, icon: React.ReactNode) => {
+    console.log(`Action clicked: ${action} for ${actionName}`);
+    if (action === 'Repair' && onRepair) {
+      onRepair(actionName, icon);
+    }
+    setActiveMenu(null);
+  };
+
   const apps = [
     {
       name: 'Slack',
@@ -154,22 +191,59 @@ const RecentActions = () => {
             </div>
             
             <div className="space-y-0.5 pl-2">
-              {app.actions.map((action, idx) => (
-                <div 
-                  key={idx}
-                  className="group flex items-center gap-2 p-2 rounded-md hover:bg-white/5 cursor-pointer transition-all border border-transparent hover:border-white/5"
-                >
-                  <div className="w-5 h-5 p-1 rounded bg-white/5 group-hover:bg-white/10 transition-colors flex items-center justify-center">
-                    {app.icon}
+              {app.actions.map((action, idx) => {
+                const actionId = `${app.name}-${idx}`;
+                const isMenuOpen = activeMenu === actionId;
+
+                return (
+                  <div 
+                    key={idx}
+                    className="group relative flex items-center gap-2 p-2 rounded-md hover:bg-white/5 cursor-pointer transition-all border border-transparent hover:border-white/5"
+                  >
+                    <div className="w-5 h-5 p-1 rounded bg-white/5 group-hover:bg-white/10 transition-colors flex items-center justify-center">
+                      {app.icon}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      {/* Increased text size from text-xs to text-sm */}
+                      <p className="text-sm text-gray-400 group-hover:text-white truncate transition-colors">
+                        {action}
+                      </p>
+                    </div>
+                    
+                    <button
+                      onClick={(e) => handleMenuClick(e, actionId)}
+                      className={`p-1 rounded hover:bg-white/10 transition-colors ${isMenuOpen ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`}
+                    >
+                      <MoreHorizontal className="w-3 h-3 text-logi-subtext" />
+                    </button>
+
+                    {isMenuOpen && (
+                      <div 
+                        ref={menuRef}
+                        className="absolute right-0 top-full mt-1 w-48 bg-[#2B2D31] border border-white/10 rounded-lg shadow-xl z-50 overflow-hidden animate-in fade-in zoom-in-95 duration-100"
+                        style={{ top: '24px', right: '8px' }}
+                      >
+                        <div className="p-1">
+                          <button 
+                            onClick={(e) => { e.stopPropagation(); handleActionClick('Repair', action, app.icon); }}
+                            className="w-full flex items-center gap-2 px-3 py-2 text-xs text-gray-300 hover:text-white hover:bg-white/5 rounded-md transition-colors text-left"
+                          >
+                            <Wrench className="w-3 h-3" />
+                            Repair
+                          </button>
+                          <button 
+                            onClick={(e) => { e.stopPropagation(); handleActionClick('Show in Filesystem', action, app.icon); }}
+                            className="w-full flex items-center gap-2 px-3 py-2 text-xs text-gray-300 hover:text-white hover:bg-white/5 rounded-md transition-colors text-left"
+                          >
+                            <File className="w-3 h-3" />
+                            Show in Filesystem
+                          </button>
+                        </div>
+                      </div>
+                    )}
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-xs text-gray-400 group-hover:text-white truncate transition-colors">
-                      {action}
-                    </p>
-                  </div>
-                  <ChevronRight className="w-3 h-3 text-logi-subtext opacity-0 group-hover:opacity-100 transition-all transform group-hover:translate-x-1" />
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         ))}
