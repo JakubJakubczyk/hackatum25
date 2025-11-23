@@ -6,13 +6,13 @@ import os
 
 llm = ChatGoogleGenerativeAI(
     model="gemini-3-pro-preview",
-    api_key='AIzaSyBavPMbcvvtPVLs0i2lvGLXWjQ3QFkMkGk',
+    api_key=os.getenv('GOOGLE_API_KEY'),
 )
 
 # Flash model for suggestions - faster and cheaper
 llm_flash = ChatGoogleGenerativeAI(
     model="gemini-2.5-flash",
-    api_key='AIzaSyBavPMbcvvtPVLs0i2lvGLXWjQ3QFkMkGk',
+    api_key=os.getenv('GOOGLE_API_KEY'),
 )
 class GeneratedCommand(BaseModel):
     """A C# command to fulfill a user's description"""
