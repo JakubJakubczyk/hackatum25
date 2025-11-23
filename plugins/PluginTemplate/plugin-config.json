@@ -1,0 +1,9 @@
+{
+    "pluginName": "Antigravity",
+    "appBundleId": "com.google.antigravity",
+    "appProcessName": "Antigravity",
+    "appDisplayName": "Antigravity",
+    "description": "Loupedeck plugin for Antigravity",
+    "author": "Antigravity Agent",
+    "version": "1.0"
+}

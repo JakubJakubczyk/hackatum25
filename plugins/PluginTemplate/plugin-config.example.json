@@ -1,0 +1,9 @@
+{
+  "pluginName": "Spotify",
+  "appBundleId": "com.spotify.client",
+  "appProcessName": "Spotify",
+  "appDisplayName": "Spotify",
+  "description": "A plugin to control Spotify music player",
+  "author": "Your Name",
+  "version": "1.0"
+}

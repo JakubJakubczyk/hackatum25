@@ -41,6 +41,23 @@
   }
 }
 
+@keyframes fallDownWarp {
+  0% {
+    transform: translateY(0) scale(0.8) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(110vh) scale(0.8) rotate(360deg);
+    opacity: 0;
+  }
+}
+
 @keyframes floatToCenter {
   0% {
     transform: translate(0, 0) scale(1);

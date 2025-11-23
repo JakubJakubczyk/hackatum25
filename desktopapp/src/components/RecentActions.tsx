@@ -1,20 +1,72 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { 
-  Folder, Slack, FileSpreadsheet, MoreHorizontal, Chrome, Code, Palette, Mail, 
-  MessageSquare, Calendar, FileText, Music, Video, Package, Database, Terminal,
-  Figma, Github, Gitlab, Trello, Zap, Cloud, HardDrive, Folder as FolderIcon,
-  Image, Film, Headphones, Mic, Camera, Printer, Monitor, Smartphone, Tablet,
-  Globe, Search, Settings, Download, Upload, Share2, Edit, Trash2, Archive,
-  BookOpen, Bookmark, Clock, Bell, Star, Heart, Flag, Tag, Filter, Layout,
-  Grid, List, Table, BarChart, PieChart, TrendingUp, Activity, Cpu, Server,
-  Wifi, Bluetooth, Battery, Power, Lock, Unlock, Eye, EyeOff, User, Users,
-  UserPlus, MessageCircle, Send, Paperclip, Link, ExternalLink, Copy, Clipboard,
-  Wrench, File
+  Folder, MoreHorizontal, Wrench, File, Folder as FolderIcon
 } from 'lucide-react';
+import { 
+  SiSlack, SiGooglechrome, SiAdobe, SiNotion, SiSpotify, SiZoom, SiFigma, 
+  SiGithub, SiGitlab, SiTrello, SiDropbox, SiDiscord, SiPostman, SiDocker, SiBrave
+} from 'react-icons/si';
+import { 
+  FaFileExcel, FaEnvelope, FaUsers, FaCalendarAlt, FaTerminal, 
+  FaFolder, FaSafari, FaRegEdit, FaRegComments, FaRegImage, FaBolt
+} from 'react-icons/fa';
+import { VscVscode } from 'react-icons/vsc';
 
 interface RecentActionsProps {
   onRepair?: (actionName: string, icon: React.ReactNode) => void;
 }
+
+const ICON_MAPPING: Record<string, React.ReactNode> = {
+  'slack': <SiSlack className="w-full h-full text-[#E01E5A]" />,
+  'excel': <FaFileExcel className="w-full h-full text-[#217346]" />,
+  'chrome': <SiGooglechrome className="w-full h-full text-[#4285F4]" />,
+  'google chrome': <SiGooglechrome className="w-full h-full text-[#4285F4]" />,
+  'vscode': <VscVscode className="w-full h-full text-[#007ACC]" />,
+  'code': <VscVscode className="w-full h-full text-[#007ACC]" />,
+  'visual studio code': <VscVscode className="w-full h-full text-[#007ACC]" />,
+  'photoshop': <SiAdobe className="w-full h-full text-[#31A8FF]" />,
+  'adobe photoshop': <SiAdobe className="w-full h-full text-[#31A8FF]" />,
+  'outlook': <FaEnvelope className="w-full h-full text-[#0078D4]" />,
+  'microsoft outlook': <FaEnvelope className="w-full h-full text-[#0078D4]" />,
+  'teams': <FaUsers className="w-full h-full text-[#6264A7]" />,
+  'microsoft teams': <FaUsers className="w-full h-full text-[#6264A7]" />,
+  'calendar': <FaCalendarAlt className="w-full h-full text-[#EA4335]" />,
+  'notion': <SiNotion className="w-full h-full text-white" />,
+  'spotify': <SiSpotify className="w-full h-full text-[#1DB954]" />,
+  'zoom': <SiZoom className="w-full h-full text-[#2D8CFF]" />,
+  'zoom.us': <SiZoom className="w-full h-full text-[#2D8CFF]" />,
+  'figma': <SiFigma className="w-full h-full text-[#F24E1E]" />,
+  'github': <SiGithub className="w-full h-full text-white" />,
+  'gitlab': <SiGitlab className="w-full h-full text-[#FC6D26]" />,
+  'trello': <SiTrello className="w-full h-full text-[#0079BF]" />,
+  'dropbox': <SiDropbox className="w-full h-full text-[#0061FF]" />,
+  'terminal': <FaTerminal className="w-full h-full text-[#4EAA25]" />,
+  'iterm': <FaTerminal className="w-full h-full text-white" />,
+  'iterm2': <FaTerminal className="w-full h-full text-white" />,
+  'finder': <FaFolder className="w-full h-full text-[#3FA9F5]" />,
+  'safari': <FaSafari className="w-full h-full text-[#006CFF]" />,
+  'notes': <FaRegEdit className="w-full h-full text-[#FFCC00]" />,
+  'messages': <FaRegComments className="w-full h-full text-[#34C759]" />,
+  'photos': <FaRegImage className="w-full h-full text-[#FF3B30]" />,
+  'premiere': <SiAdobe className="w-full h-full text-[#9999FF]" />,
+  'adobe premiere pro': <SiAdobe className="w-full h-full text-[#9999FF]" />,
+  'discord': <SiDiscord className="w-full h-full text-[#5865F2]" />,
+  'postman': <SiPostman className="w-full h-full text-[#FF6C37]" />,
+  'docker': <SiDocker className="w-full h-full text-[#2496ED]" />,
+  'docker desktop': <SiDocker className="w-full h-full text-[#2496ED]" />,
+  'newapp': <FaBolt className="w-full h-full text-yellow-400" />,
+  'cursor': <VscVscode className="w-full h-full text-white" />, // Cursor is VS Code fork
+  'brave': <SiBrave className="w-full h-full text-[#FF1B2D]" />,
+  'bravebrowser': <SiBrave className="w-full h-full text-[#FF1B2D]" />,
+};
+
+// Helper to log supported apps
+export const getSupportedApps = () => Object.keys(ICON_MAPPING).sort();
+
+const getAppIcon = (appName: string): React.ReactNode => {
+  const normalizedName = appName.toLowerCase().trim();
+  return ICON_MAPPING[normalizedName] || <FolderIcon className="w-full h-full text-logi-teal" />;
+};
 
 const RecentActions = ({ onRepair }: RecentActionsProps) => {
   const [activeMenu, setActiveMenu] = useState<string | null>(null);
@@ -48,133 +100,62 @@ const RecentActions = ({ onRepair }: RecentActionsProps) => {
     setActiveMenu(null);
   };
 
-  const apps = [
-    {
-      name: 'Slack',
-      icon: <Slack className="w-full h-full text-[#E01E5A]" />,
-      actions: ['Send daily standup', 'Update status', 'Check mentions']
-    },
-    {
-      name: 'Excel',
-      icon: <FileSpreadsheet className="w-full h-full text-[#217346]" />,
-      actions: ['Format as table', 'Freeze top row', 'Create pivot table']
-    },
-    {
-      name: 'Chrome',
-      icon: <Chrome className="w-full h-full text-[#4285F4]" />,
-      actions: ['New incognito window', 'Clear browsing data', 'Bookmark page']
-    },
-    {
-      name: 'VS Code',
-      icon: <Code className="w-full h-full text-[#007ACC]" />,
-      actions: ['Format document', 'Toggle terminal', 'Run build task']
-    },
-    {
-      name: 'Photoshop',
-      icon: <Palette className="w-full h-full text-[#31A8FF]" />,
-      actions: ['Export as PNG', 'Merge layers', 'Apply sharpen']
-    },
-    {
-      name: 'Outlook',
-      icon: <Mail className="w-full h-full text-[#0078D4]" />,
-      actions: ['Send weekly report', 'Schedule meeting', 'Mark all read']
-    },
-    {
-      name: 'Teams',
-      icon: <MessageSquare className="w-full h-full text-[#6264A7]" />,
-      actions: ['Start video call', 'Share screen', 'Send quick reply']
-    },
-    {
-      name: 'Calendar',
-      icon: <Calendar className="w-full h-full text-[#EA4335]" />,
-      actions: ['Create event', 'Find meeting time', 'Send availability']
-    },
-    {
-      name: 'Notion',
-      icon: <FileText className="w-full h-full text-white" />,
-      actions: ['Create new page', 'Add to database', 'Export as PDF']
-    },
-    {
-      name: 'Spotify',
-      icon: <Music className="w-full h-full text-[#1DB954]" />,
-      actions: ['Play focus playlist', 'Like song', 'Skip to next']
-    },
-    {
-      name: 'Zoom',
-      icon: <Video className="w-full h-full text-[#2D8CFF]" />,
-      actions: ['Start instant meeting', 'Join meeting', 'Schedule meeting']
-    },
-    {
-      name: 'Figma',
-      icon: <Figma className="w-full h-full text-[#F24E1E]" />,
-      actions: ['Create new frame', 'Export selection', 'Share prototype']
-    },
-    {
-      name: 'GitHub',
-      icon: <Github className="w-full h-full text-white" />,
-      actions: ['Create pull request', 'Commit changes', 'Push to remote']
-    },
-    {
-      name: 'Trello',
-      icon: <Trello className="w-full h-full text-[#0079BF]" />,
-      actions: ['Create new card', 'Move to done', 'Add checklist']
-    },
-    {
-      name: 'Dropbox',
-      icon: <Cloud className="w-full h-full text-[#0061FF]" />,
-      actions: ['Upload file', 'Share folder', 'Create link']
-    },
-    {
-      name: 'Terminal',
-      icon: <Terminal className="w-full h-full text-[#4EAA25]" />,
-      actions: ['Run npm install', 'Git pull', 'Clear terminal']
-    },
-    {
-      name: 'Finder',
-      icon: <FolderIcon className="w-full h-full text-[#3FA9F5]" />,
-      actions: ['Open downloads', 'New folder', 'Quick look']
-    },
-    {
-      name: 'Safari',
-      icon: <Globe className="w-full h-full text-[#006CFF]" />,
-      actions: ['New private window', 'Add to reading list', 'Take screenshot']
-    },
-    {
-      name: 'Notes',
-      icon: <Edit className="w-full h-full text-[#FFCC00]" />,
-      actions: ['Create new note', 'Add checklist', 'Share note']
-    },
-    {
-      name: 'Messages',
-      icon: <MessageCircle className="w-full h-full text-[#34C759]" />,
-      actions: ['Send message', 'Start group chat', 'Send reaction']
-    },
-    {
-      name: 'Photos',
-      icon: <Image className="w-full h-full text-[#FF3B30]" />,
-      actions: ['Create album', 'Edit photo', 'Share to iCloud']
-    },
-    {
-      name: 'Premiere',
-      icon: <Film className="w-full h-full text-[#9999FF]" />,
-      actions: ['Export video', 'Add transition', 'Apply color grade']
-    },
-    {
-      name: 'Discord',
-      icon: <Headphones className="w-full h-full text-[#5865F2]" />,
-      actions: ['Join voice channel', 'Send message', 'Screen share']
-    },
-    {
-      name: 'Postman',
-      icon: <Send className="w-full h-full text-[#FF6C37]" />,
-      actions: ['Send request', 'Save to collection', 'Run tests']
-    },
-    {
-      name: 'Docker',
-      icon: <Package className="w-full h-full text-[#2496ED]" />,
-      actions: ['Start container', 'Build image', 'View logs']
-    }
-  ];
+  const [apps, setApps] = useState<Array<{
+    name: string;
+    icon: React.ReactNode;
+    actions: string[];
+  }>>([]);
+
+  useEffect(() => {
+    // Helper to format app name (CamelCase to Title Case)
+const DISPLAY_NAME_OVERRIDES: Record<string, string> = {
+  'GitHub': 'GitHub',
+  'GitLab': 'GitLab',
+  'VSCode': 'VS Code',
+  'PowerPoint': 'PowerPoint',
+  'OneDrive': 'OneDrive',
+  'iTerm': 'iTerm',
+  'iTerm2': 'iTerm2',
+  'BraveBrowser': 'Brave Browser', // Explicit override just in case
+};
+
+const formatAppName = (name: string): string => {
+  // Check overrides first
+  if (DISPLAY_NAME_OVERRIDES[name]) return DISPLAY_NAME_OVERRIDES[name];
+  
+  // If name contains spaces, assume it's already formatted
+  if (name.includes(' ')) return name;
+  
+  // Insert space before capital letters, but not the first one
+  return name.replace(/([A-Z])/g, ' $1').trim();
+};
+
+const loadPlugins = async () => {
+  try {
+    const plugins = await window.electronAPI.getPlugins();
+    const mappedApps = plugins.map(plugin => ({
+      name: formatAppName(plugin.name),
+      icon: getAppIcon(plugin.name), // Keep original name for icon lookup (it normalizes internally)
+      actions: plugin.actions.map(a => a.name)
+    }));
+    setApps(mappedApps);
+  } catch (error) {
+    console.error('Failed to load plugins:', error);
+  }
+};
+    loadPlugins();
+
+    window.electronAPI.onPluginsUpdated((plugins) => {
+      const mappedApps = plugins.map(plugin => ({
+        name: formatAppName(plugin.name),
+        icon: getAppIcon(plugin.name),
+        actions: plugin.actions.map(a => a.name)
+      }));
+      setApps(mappedApps);
+    });
+
+    console.log('Supported Apps:', getSupportedApps().join(', '));
+  }, []);
 
   return (
     <div className="h-full bg-logi-surface border-l border-white/5 flex flex-col">

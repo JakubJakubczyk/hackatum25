@@ -14,4 +14,6 @@ window.addEventListener('DOMContentLoaded', () => {
 contextBridge.exposeInMainWorld('electronAPI', {
   getInstalledApps: () => ipcRenderer.invoke('get-installed-apps'),
   getAppBundleId: (appName: string) => ipcRenderer.invoke('get-app-bundle-id', appName),
+  getPlugins: () => ipcRenderer.invoke('get-plugins'),
+  onPluginsUpdated: (callback: (plugins: any[]) => void) => ipcRenderer.on('plugins-updated', (_event, value) => callback(value)),
 });
