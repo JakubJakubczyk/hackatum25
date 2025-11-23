@@ -12,9 +12,10 @@ class GeneratedCommand(BaseModel):
     """A C# command to fulfill a user's description"""
     code: str = Field(..., description="Valid C# code implementing the command, placing logic in the specified placeholders")
     
-class ValidationResult(BaseModel):
+class ValidationReport(BaseModel):
     """Result of command validation against initial prompt"""
     validity_score: int = Field(..., description='A score from 0 to 10 indicating how well the command meets the requirements. 0 means completely invalid, 10 means fully valid.')
+    reasoning: str = Field(..., description="Brief explanation of the validity score")
 
 
 # ---- NODES ----
@@ -97,7 +98,7 @@ namespace Loupedeck.JiraPlugin
         private readonly String accountId = "712020:b7c952cb-e434-4828-94a7-3285013c5527";
 
         public JiraStartWorkingCommand()
-            : base("{action_name}", "hello", "{app_name}")
+            : base("{action_name}", "{action_name} action", "{app_name}")
         {{
         }}
 
@@ -132,20 +133,74 @@ namespace Loupedeck.JiraPlugin
         chain = llm.with_structured_output(GeneratedCommand)
         response = await chain.ainvoke([HumanMessage(content=prompt)])
         print(f"[DEBUG] LLM response received successfully")
-        return response
+        state = {
+            "app_name": app_name,
+            "prompt": input_text,
+            "command": response
+        }
+        return state
     except Exception as e:
         print(f"[ERROR] LLM invocation failed: {str(e)}")
         raise e
 
 
-def validator(state: Dict, app_name: str) -> Dict:
-    pass
+async def validator(state: Dict) -> Dict:
+    """Check the validity of the generated command against the initial prompt"""
+    app_name = state['app_name']
+    prompt = f"""
+    You are given a command description for "{app_name}" and a generated C# command function.
+    Evaluate how well the command meets the requirements on a scale from 0 to 10.
+    0 means completely invalid, 10 means fully valid.
+    Provide the validity score in `validity_score`.
+    Also provide a brief explanation of your reasoning in `reasoning`.
+
+    Command Description:
+    "{state['prompt']}"
+
+    Generated Command:
+    {state['command'].code}
+    """
+    chain = llm.with_structured_output(ValidationReport)
+    response = await chain.ainvoke([HumanMessage(content=prompt)])
+    score = response.content.validity_score
+    print("Validaty score:", score)
+    state["validation_report"] = response
+    return state
+
+
+"""Fix the command based on feedback"""
+async def fixer(state: Dict) -> Dict:
+    generated_code = state['command'].code
+    reasoning = state['validation_report'].reasoning
+    prompt = f"""
+    You have generated a C# command for an application, but it has been evaluated with a low validity score.
+    ```
+    {generated_code}
+    ```
+    The reasoning for the low score is as follows:
+    "{reasoning}"
+    If this is a reasonable critique, adjust the command accordingly to better meet the original description, and make sure it works!!
+    Provide the full corrected C# code in `code`.
+    """
+    
+    chain = llm.with_structured_output(GeneratedCommand)
+    response = await chain.ainvoke([HumanMessage(content=prompt)])
+    
+    state["command"] = response
+    state["fixer_round"] = state.get("fixer_round", 0) + 1
+    return state # then raise an error if round limit exceeded
 
 # ---- PIPELINE ----
 
 async def run_pipeline(description: str, app_name: str, action_name: str):
     """Run the pipeline to generate code"""
     print(f"[DEBUG] run_pipeline called with: {app_name}, {action_name}")
-    generated_command = await creator(description, app_name, action_name)
+    state = await creator(description, app_name, action_name)
+    result = await validator(state)
+    while result['validation_report'].validity_score < 6 and result.get("fixer_round", 0) < 3:
+        print(f"[DEBUG] Validation score {result['validation_report'].validity_score} is below threshold, invoking fixer...")
+        result = await fixer(result)
+        result = await validator(result)
+    generated_command = result['command']
     print(f"[DEBUG] run_pipeline finished")
     return generated_command
