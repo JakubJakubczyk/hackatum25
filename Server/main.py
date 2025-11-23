@@ -103,7 +103,7 @@ async def add_action(request: ActionCreationRequest):
     """
     try:
         # 1. Ensure plugin exists
-        plugin_status = plugin_creator.ensure_plugin_exists(request.app_name)
+        plugin_status = await plugin_creator.ensure_plugin_exists(request.app_name)
         
         # 2. Generate action code
         result = await plugin_creator.generate_action(
@@ -180,7 +180,7 @@ async def create_plugin(request: PluginCreateRequest):
     Explicitly create a plugin for an app if it doesn't exist
     """
     try:
-        result = plugin_creator.ensure_plugin_exists(request.app_name)
+        result = await plugin_creator.ensure_plugin_exists(request.app_name)
         return PluginCreateResponse(
             success=True,
             created=result["created"],
@@ -244,6 +244,7 @@ class PluginPipelineRequest(BaseModel):
     app_name: str
     description: str
     action_name: str
+    bundle_id: str
 
 
 class PluginPipelineResponse(BaseModel):
@@ -263,7 +264,8 @@ async def run_pipeline(request: PluginPipelineRequest):
         result = await plugin_creator.create_action_pipeline(
             app_name=request.app_name,
             description=request.description,
-            action_name=request.action_name
+            action_name=request.action_name,
+            bundle_id=request.bundle_id
         )
         return PluginPipelineResponse(
             success=result["success"],

@@ -99,7 +99,6 @@ const ChatInterface = ({ repairMode = false, selectedAction = null, selectedActi
       const checkResponse = await fetch(`http://localhost:8000/api/v1/plugin/check/${encodeURIComponent(app.name)}`);
       if (checkResponse.ok) {
         const checkData = await checkResponse.json();
-
         if (!checkData.exists) {
           console.log(`Plugin for ${app.name} does not exist. Creating...`);
           // Show some loading indicator if possible, or just log for now
@@ -319,7 +318,8 @@ const ChatInterface = ({ repairMode = false, selectedAction = null, selectedActi
             body: JSON.stringify({
               app_name: appName,
               description: prompt,
-              action_name: name
+              action_name: name,
+              bundle_id: selectedApp?.bundleId
             })
           });
 
