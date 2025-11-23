@@ -317,6 +317,7 @@ const ChatInterface = ({ repairMode = false, selectedAction = null, selectedActi
         setHasStarted(true);
         setInputText('');
         setActionName(''); // Reset action name
+        setSuggestions([]); // Clear suggestions when action creation starts
 
         // Start pipeline with progress tracking
         setPipelineStatus({
