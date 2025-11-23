@@ -100,9 +100,9 @@ class PluginCreator:
                 "logs": f"Build failed: {str(e)}"
             }
 
-    async def create_action_pipeline(self, app_name: str, description: str, action_name: str = None, bundle_id: str, max_retries: int = 3) -> Dict[str, Any]:
+    async def create_action_pipeline(self, app_name: str, description: str, bundle_id: str, action_name: str = None, max_retries: int = 3) -> Dict[str, Any]:
         """Full pipeline: Check plugin -> Generate -> Build -> Fix (loop)"""
-        print(f"[DEBUG] create_action_pipeline started for {app_name}, action: {action_name}")
+        print(f"[DEBUG] create_action_pipeline started for {app_name}, action: {action_name}, bundle_id: {bundle_id}")
         pipeline_logs = []
         
         if action_name:

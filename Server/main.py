@@ -264,8 +264,8 @@ async def run_pipeline(request: PluginPipelineRequest):
         result = await plugin_creator.create_action_pipeline(
             app_name=request.app_name,
             description=request.description,
-            action_name=request.action_name,
-            bundle_id=request.bundle_id
+            bundle_id=request.bundle_id,
+            action_name=request.action_name
         )
         return PluginPipelineResponse(
             success=result["success"],
