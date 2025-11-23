@@ -10,6 +10,7 @@ from typing import Optional, Dict, Any, List
 import uvicorn
 
 from plugin_creator import PluginCreator
+from llm import suggest_shortcuts
 
 # Initialize FastAPI app
 app = FastAPI(
@@ -275,6 +276,49 @@ async def run_pipeline(request: PluginPipelineRequest):
         )
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+
+class SuggestionRequest(BaseModel):
+    """Request model for automation suggestions"""
+    app_name: str
+    bundle_id: str
+
+
+class Suggestion(BaseModel):
+    """Single automation suggestion"""
+    name: str
+    description: str
+
+
+class SuggestionResponse(BaseModel):
+    """Response model for automation suggestions"""
+    suggestions: List[Suggestion]
+
+
+@app.post("/api/v1/suggestions", response_model=SuggestionResponse)
+async def get_suggestions(request: SuggestionRequest):
+    """
+    Get LLM-powered automation suggestions for an app
+    
+    Args:
+        request: Suggestion request with app_name
+        
+    Returns:
+        SuggestionResponse with list of suggested automations
+    """
+    try:
+        suggestions = await suggest_shortcuts(
+            app_name=request.app_name,
+            bundle_id=request.bundle_id
+        )
+        return SuggestionResponse(
+            suggestions=[Suggestion(**s) for s in suggestions]
+        )
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Suggestion generation failed: {str(e)}"
+        )
 
 
 @app.get("/api/v1/plugin/{plugin_id}")
