@@ -389,21 +389,21 @@ const ChatInterface = ({ repairMode = false, selectedAction = null, selectedActi
         {backgroundParticles.map((particle) => {
           // ... (keep existing particle rendering) ...
           const icons = [
-            <Code className="w-8 h-8 text-gray-500" />,
-            <Mail className="w-8 h-8 text-gray-500" />,
-            <Calendar className="w-8 h-8 text-gray-500" />,
-            <FileText className="w-8 h-8 text-gray-500" />,
-            <MessageSquare className="w-8 h-8 text-gray-500" />,
-            <Chrome className="w-8 h-8 text-gray-500" />,
-            <Terminal className="w-8 h-8 text-gray-500" />,
-            <Music className="w-8 h-8 text-gray-500" />
+            <Code className="w-8 h-8 text-gray-100" />,
+            <Mail className="w-8 h-8 text-gray-100" />,
+            <Calendar className="w-8 h-8 text-gray-100" />,
+            <FileText className="w-8 h-8 text-gray-100" />,
+            <MessageSquare className="w-8 h-8 text-gray-100" />,
+            <Chrome className="w-8 h-8 text-gray-100" />,
+            <Terminal className="w-8 h-8 text-gray-100" />,
+            <Music className="w-8 h-8 text-gray-100" />
           ];
           const randomIcon = icons[particle.id % icons.length];
 
           return (
             <div
               key={particle.id}
-              className="absolute w-20 h-20 rounded-full border border-dashed border-gray-700/30 flex items-center justify-center bg-logi-dark/50 backdrop-blur-[1px]"
+              className="absolute w-20 h-20 rounded-full border border-dashed border-gray-500/70 flex items-center justify-center bg-logi-dark/50 backdrop-blur-[1px]"
               style={{
                 left: `${particle.x}%`,
                 top: '-50px',

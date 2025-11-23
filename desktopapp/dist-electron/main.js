@@ -6,6 +6,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 const electron_1 = require("electron");
 const path_1 = __importDefault(require("path"));
 const child_process_1 = require("child_process");
+const fs_1 = __importDefault(require("fs"));
 function createWindow() {
     const win = new electron_1.BrowserWindow({
         width: 1200,
@@ -25,9 +26,71 @@ function createWindow() {
     else {
         win.loadFile(path_1.default.join(__dirname, '../dist/index.html'));
     }
+    return win;
 }
+// Plugin System Logic
+const PLUGINS_DIR = path_1.default.join(__dirname, '../../plugins');
+function extractDisplayName(content) {
+    const match = content.match(/GetCommandDisplayName\s*\([^)]*\)\s*=>\s*"([^"]+)"/);
+    if (match)
+        return match[1];
+    // Also try to match the constructor displayName parameter
+    const constructorMatch = content.match(/displayName:\s*"([^"]+)"/);
+    if (constructorMatch)
+        return constructorMatch[1];
+    // Match base constructor call: : base("Name", ...)
+    const baseMatch = content.match(/:\s*base\s*\(\s*"([^"]+)"/);
+    if (baseMatch)
+        return baseMatch[1];
+    return null;
+}
+function scanPlugins() {
+    const plugins = [];
+    if (!fs_1.default.existsSync(PLUGINS_DIR)) {
+        console.warn(`Plugins directory not found: ${PLUGINS_DIR}`);
+        return [];
+    }
+    const entries = fs_1.default.readdirSync(PLUGINS_DIR, { withFileTypes: true });
+    for (const entry of entries) {
+        if (entry.isDirectory() && (entry.name.endsWith('Plugin') || entry.name.includes('|Plugin'))) {
+            const appName = entry.name.replace(/\|?Plugin$/, '').replace(/\|/g, ' ');
+            const pluginPath = path_1.default.join(PLUGINS_DIR, entry.name);
+            const actionsPath = path_1.default.join(pluginPath, 'src', 'Actions');
+            const actions = [];
+            if (fs_1.default.existsSync(actionsPath)) {
+                const actionFiles = fs_1.default.readdirSync(actionsPath);
+                for (const file of actionFiles) {
+                    if (file.endsWith('.cs')) {
+                        try {
+                            const content = fs_1.default.readFileSync(path_1.default.join(actionsPath, file), 'utf-8');
+                            const displayName = extractDisplayName(content);
+                            if (displayName) {
+                                actions.push({
+                                    name: displayName,
+                                    path: path_1.default.join(actionsPath, file)
+                                });
+                            }
+                        }
+                        catch (err) {
+                            console.error(`Error reading action file ${file}:`, err);
+                        }
+                    }
+                }
+            }
+            if (actions.length > 0) {
+                plugins.push({
+                    name: appName,
+                    path: pluginPath,
+                    actions: actions
+                });
+            }
+        }
+    }
+    return plugins;
+}
+let mainWindow = null;
 electron_1.app.whenReady().then(() => {
-    createWindow();
+    mainWindow = createWindow();
     // IPC Handler: Get Installed Apps
     electron_1.ipcMain.handle('get-installed-apps', async () => {
         return new Promise((resolve) => {
@@ -83,9 +146,22 @@ electron_1.app.whenReady().then(() => {
             });
         });
     });
+    // IPC Handler: Get Plugins
+    electron_1.ipcMain.handle('get-plugins', () => {
+        return scanPlugins();
+    });
+    // Watch for changes in plugins directory
+    if (fs_1.default.existsSync(PLUGINS_DIR)) {
+        fs_1.default.watch(PLUGINS_DIR, { recursive: true }, (eventType, filename) => {
+            console.log(`Plugin change detected: ${eventType} ${filename}`);
+            if (mainWindow) {
+                mainWindow.webContents.send('plugins-updated', scanPlugins());
+            }
+        });
+    }
     electron_1.app.on('activate', () => {
         if (electron_1.BrowserWindow.getAllWindows().length === 0) {
-            createWindow();
+            mainWindow = createWindow();
         }
     });
 });

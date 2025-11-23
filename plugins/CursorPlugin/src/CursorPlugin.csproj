@@ -40,7 +40,12 @@
   </Target>
 
   <Target Name="PostBuild" AfterTargets="PostBuildEvent">
-    <Exec Condition="$(OS) == 'Windows_NT'" Command="echo $(BaseOutputPath)$(Configuration)\ &gt; &quot;$(PluginDir)$(ProjectName).link&quot;" />
+    <PropertyGroup>
+      <LinkFilePath>$(PluginDir)$(ProjectName).link</LinkFilePath>
+      <LinkFileContent>$(BaseOutputPath)$(Configuration)\</LinkFileContent>
+    </PropertyGroup>
+    <MakeDir Condition="!Exists('$(PluginDir)')" Directories="$(PluginDir)" />
+    <WriteLinesToFile Condition="$(OS) == 'Windows_NT'" File="$(LinkFilePath)" Lines="$(LinkFileContent)" Overwrite="true" />
     <Exec Condition="$(OS) != 'Windows_NT'" Command="echo $(BaseOutputPath)$(Configuration)\ &gt; $(PluginDir)$(ProjectName).link" />
     <Message Text="🔨 Created plugin link at: $(PluginDir)$(ProjectName).link" Importance="High" />
 
