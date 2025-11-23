@@ -31,6 +31,8 @@ const ChatInterface = ({ repairMode = false, selectedAction = null, selectedActi
   const [selectedApp, setSelectedApp] = useState<{ name: string; path: string; bundleId?: string } | null>(null);
   const [appSearchQuery, setAppSearchQuery] = useState('');
   const [actionName, setActionName] = useState(''); // New state for Action Name
+  const [suggestions, setSuggestions] = useState<Array<{ name: string; description: string }>>([]);
+  const [isFetchingSuggestions, setIsFetchingSuggestions] = useState(false);
   const [availableApps, setAvailableApps] = useState<Array<{ name: string; path: string }>>([]);
   const [filteredApps, setFilteredApps] = useState<Array<{ name: string; path: string }>>([]);
   const [showAppList, setShowAppList] = useState(false);
@@ -92,6 +94,31 @@ const ChatInterface = ({ repairMode = false, selectedAction = null, selectedActi
     }
 
     setSelectedApp({ ...app, bundleId: bundleId || undefined });
+
+    // Fetch suggestions for this app - only if we have bundle ID
+    if (!bundleId) {
+      console.warn('No bundle ID found for app:', app.name);
+      setSuggestions([]);
+      return;
+    }
+
+    setIsFetchingSuggestions(true);
+    try {
+      const suggestionsResponse = await fetch('http://localhost:8000/api/v1/suggestions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ app_name: app.name, bundle_id: bundleId })
+      });
+
+      if (suggestionsResponse.ok) {
+        const suggestionsData = await suggestionsResponse.json();
+        setSuggestions(suggestionsData.suggestions || []);
+      }
+    } catch (error) {
+      console.error('Failed to fetch suggestions:', error);
+    } finally {
+      setIsFetchingSuggestions(false);
+    }
 
     // Check and Create Plugin Logic
     try {
@@ -618,6 +645,42 @@ const ChatInterface = ({ repairMode = false, selectedAction = null, selectedActi
                     <Sparkles className="w-5 h-5 text-logi-teal" />
                     Create New Action
                   </h2>
+
+                  {/* Suggestions Section */}
+                  {suggestions.length > 0 && (
+                    <div className="mb-6">
+                      <label className="block text-sm font-medium text-logi-subtext mb-3">
+                        <span className="inline-flex items-center gap-1.5">
+                          <Sparkles className="w-4 h-4 text-logi-teal" />
+                          Quick Ideas
+                        </span>
+                      </label>
+                      <div className="grid grid-cols-1 gap-2">
+                        {suggestions.slice(0, 3).map((suggestion, index) => (
+                          <button
+                            key={index}
+                            onClick={() => {
+                              setActionName(suggestion.name);
+                              setInputText(suggestion.description);
+                            }}
+                            className="group flex items-start gap-3 p-3 bg-white/[0.02] hover:bg-white/[0.04] border border-white/5 hover:border-logi-teal/30 rounded-xl transition-all duration-200 text-left"
+                          >
+                            <div className="w-8 h-8 rounded-lg bg-logi-teal/10 flex items-center justify-center shrink-0 mt-0.5">
+                              <Sparkles className="w-4 h-4 text-logi-teal" />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <div className="text-sm font-medium text-white group-hover:text-logi-teal transition-colors mb-0.5">
+                                {suggestion.name}
+                              </div>
+                              <div className="text-xs text-logi-subtext line-clamp-2 leading-relaxed">
+                                {suggestion.description}
+                              </div>
+                            </div>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
 
                   {/* Action Name Field */}
                   <div className="mb-4">

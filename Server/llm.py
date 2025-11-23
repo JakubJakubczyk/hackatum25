@@ -8,6 +8,12 @@ llm = ChatGoogleGenerativeAI(
     model="gemini-3-pro-preview",
     api_key='AIzaSyBavPMbcvvtPVLs0i2lvGLXWjQ3QFkMkGk',
 )
+
+# Flash model for suggestions - faster and cheaper
+llm_flash = ChatGoogleGenerativeAI(
+    model="gemini-2.5-flash",
+    api_key='AIzaSyBavPMbcvvtPVLs0i2lvGLXWjQ3QFkMkGk',
+)
 class GeneratedCommand(BaseModel):
     """A C# command to fulfill a user's description"""
     code: str = Field(..., description="Valid C# code implementing the command, placing logic in the specified placeholders")
@@ -162,8 +168,9 @@ async def validator(state: Dict) -> Dict:
     """
     chain = llm.with_structured_output(ValidationReport)
     response = await chain.ainvoke([HumanMessage(content=prompt)])
-    score = response.content.validity_score
+    score = response.validity_score
     print("Validaty score:", score)
+    print("Validaty reasoning:", response)
     state["validation_report"] = response
     return state
 
@@ -204,3 +211,91 @@ async def run_pipeline(description: str, app_name: str, action_name: str):
     generated_command = result['command']
     print(f"[DEBUG] run_pipeline finished")
     return generated_command
+
+async def suggest_shortcuts(app_name: str, bundle_id: str, num_suggestions: int = 5) -> list:
+    """Generate shortcut/automation suggestions for a given app using LLM"""
+    print(f"[DEBUG] Generating suggestions for {app_name} (bundle: {bundle_id})")
+    
+    # Build context about the app
+    app_context = f'Application: "{app_name}"'
+    if bundle_id:
+        app_context += f'\nBundle ID: "{bundle_id}"'
+        if app_name == "Antigravity":
+            app_context += "\nThis is the Antigravity app, it is a fork of vs code from goolge like cursor. It is an IDE for building apps."
+    
+    prompt = f"""
+    You are an automation expert helping users create useful shortcuts for their applications.
+    
+    {app_context}
+    
+    Based on this application information, suggest {num_suggestions} practical, commonly-useful automations that users might want to create.
+    Use the bundle ID to identify the actual application if the name is ambiguous.
+    
+    For each suggestion, provide:
+    - A concise name (3-5 words max)
+    - A brief description of what it does (1-2 sentences)
+    
+    Focus on:
+    - Common workflows users perform repeatedly
+    - Time-saving automations
+    - Productivity enhancements
+    - Actions that are tedious to do manually
+    
+    Examples for different apps:
+    - Chrome: "Save All Tabs", "Clear Browsing Data", "New Incognito Window"
+    - Spotify: "Skip to Next Song", "Toggle Shuffle", "Like Current Song"
+    - Cursor/VSCode: "New Terminal", "Save All Files", "Run Build Command"
+    
+    Return the suggestions as a JSON array with this structure:
+    [
+      {{"name": "Suggestion Name", "description": "What this automation does"}},
+      ...
+    ]
+    """
+    
+    try:
+        response = await llm_flash.ainvoke([HumanMessage(content=prompt)])
+        
+        # Extract JSON from response
+        import json
+        import re
+        
+        content = response.content
+        
+        # Handle structured response - extract text if it's a dict/list with 'text' field
+        if isinstance(content, list) and len(content) > 0:
+            if isinstance(content[0], dict) and 'text' in content[0]:
+                content = content[0]['text']
+        elif isinstance(content, dict) and 'text' in content:
+            content = content['text']
+        
+        # Now try to find JSON array in the text
+        if isinstance(content, str):
+            json_match = re.search(r'\[[\s\S]*\]', content)
+            if json_match:
+                suggestions = json.loads(json_match.group(0))
+                print(f"[DEBUG] Generated {len(suggestions)} suggestions")
+                return suggestions
+            else:
+                print(f"[ERROR] No JSON found in LLM response. Content: {content[:200]}")
+                # Return fallback suggestions
+                return [
+                    {"name": "Quick Action 1", "description": f"Common automation for {app_name}"},
+                    {"name": "Quick Action 2", "description": f"Another useful shortcut for {app_name}"},
+                    {"name": "Quick Action 3", "description": f"Productivity enhancement for {app_name}"}
+                ]
+        
+        # Fallback
+        print(f"[ERROR] Unexpected content type: {type(content)}")
+        return [
+            {"name": "Quick Action", "description": f"Useful automation for {app_name}"}
+        ]
+            
+    except Exception as e:
+        print(f"[ERROR] Suggestion generation failed: {str(e)}")
+        import traceback
+        traceback.print_exc()
+        # Return fallback suggestions
+        return [
+            {"name": "Quick Action", "description": f"Useful automation for {app_name}"}
+        ]
