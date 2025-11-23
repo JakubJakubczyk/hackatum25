@@ -35,7 +35,8 @@ class PluginCreator:
         self.api_url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent"
     async def ensure_plugin_exists(self, app_name: str, bundle_id: str) -> Dict[str, Any]:
         """Check if plugin exists, create from script if not"""
-        plugin_name = f"{app_name}Plugin"
+        safe_app_name = app_name.replace(" ", "")
+        plugin_name = f"{safe_app_name}Plugin"
         plugin_path = self.plugins_dir / plugin_name
         
         if plugin_path.exists():
@@ -70,7 +71,8 @@ class PluginCreator:
 
     async def build_plugin(self, app_name: str) -> Dict[str, Any]:
         """Build the plugin using dotnet"""
-        plugin_name = f"{app_name}Plugin"
+        safe_app_name = app_name.replace(" ", "")
+        plugin_name = f"{safe_app_name}Plugin"
         plugin_path = self.plugins_dir / plugin_name
         
         if not plugin_path.exists():
@@ -140,7 +142,8 @@ class PluginCreator:
         
         # Step 3: Write code to file
         print(f"[DEBUG] Step 3: Writing code to file...")
-        plugin_name = f"{app_name}Plugin"
+        safe_app_name = app_name.replace(" ", "")
+        plugin_name = f"{safe_app_name}Plugin"
         actions_dir = self.plugins_dir / plugin_name / "src" / "Actions"
         actions_dir.mkdir(parents=True, exist_ok=True)
         

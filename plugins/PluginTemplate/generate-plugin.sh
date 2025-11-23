@@ -31,16 +31,19 @@ DESCRIPTION="A plugin to control ${targetAppName}"
 AUTHOR="Logitech Studio"
 VERSION="1.0"
 
+# Create sanitized plugin name (remove spaces)
+SAFE_PLUGIN_NAME=$(echo "$PLUGIN_NAME" | tr -d ' ')
+
 echo -e "${BLUE}📖 Reading plugin configuration...${NC}"
 
-echo -e "${GREEN}Plugin Name: ${PLUGIN_NAME}${NC}"
+echo -e "${GREEN}Plugin Name: ${SAFE_PLUGIN_NAME}${NC}"
 echo -e "Bundle ID: ${APP_BUNDLE_ID}"
 echo -e "Process Name: ${APP_PROCESS_NAME}"
 echo -e "Display Name: ${APP_DISPLAY_NAME}"
 echo ""
 
 # Set output directory
-OUTPUT_DIR="../${PLUGIN_NAME}Plugin"
+OUTPUT_DIR="../${SAFE_PLUGIN_NAME}Plugin"
 
 # Check if output directory already exists
 if [ -d "$OUTPUT_DIR" ]; then
@@ -62,7 +65,7 @@ echo -e "${BLUE}🔄 Replacing placeholders...${NC}"
 # Function to replace placeholders in a file
 replace_placeholders() {
     local file=$1
-    sed -i '' "s/{{PLUGIN_NAME}}/${PLUGIN_NAME}/g" "$file"
+    sed -i '' "s/{{PLUGIN_NAME}}/${SAFE_PLUGIN_NAME}/g" "$file"
     sed -i '' "s/{{APP_BUNDLE_ID}}/${APP_BUNDLE_ID}/g" "$file"
     sed -i '' "s/{{APP_PROCESS_NAME}}/${APP_PROCESS_NAME}/g" "$file"
     sed -i '' "s/{{APP_DISPLAY_NAME}}/${APP_DISPLAY_NAME}/g" "$file"
@@ -80,7 +83,7 @@ echo -e "${BLUE}📝 Renaming files...${NC}"
 
 # Rename files with placeholders in their names
 find "$OUTPUT_DIR" -depth -name "*{{PLUGIN_NAME}}*" | while read file; do
-    newname=$(echo "$file" | sed "s/{{PLUGIN_NAME}}/${PLUGIN_NAME}/g")
+    newname=$(echo "$file" | sed "s/{{PLUGIN_NAME}}/${SAFE_PLUGIN_NAME}/g")
     mv "$file" "$newname"
 done
 

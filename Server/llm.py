@@ -83,11 +83,13 @@ return theURL
         ```
     """
     
+    safe_app_name = app_name.replace(" ", "")
+    
     template = f"""
     ```
 /* NEEDED IMPORTS HERE */
 
-namespace Loupedeck.JiraPlugin
+namespace Loupedeck.{safe_app_name}Plugin
 {{
     public class TemplateCommand : PluginDynamicCommand
     {{

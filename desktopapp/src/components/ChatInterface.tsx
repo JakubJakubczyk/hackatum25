@@ -8,6 +8,7 @@ interface Particle {
   y: number;
   delay: number;
   duration: number;
+  isWarp: boolean;
 }
 
 interface ChatInterfaceProps {
@@ -156,6 +157,9 @@ const ChatInterface = ({ repairMode = false, selectedAction = null, selectedActi
 
   // Continuous background rain
   useEffect(() => {
+    const isWarpSpeed = pipelineStatus.isRunning;
+    const spawnInterval = isWarpSpeed ? 70 : 540; // 30% faster spawning (was 100)
+
     const interval = setInterval(() => {
       // Increased density by ~20% (Interval 650ms -> 540ms)
       if (Math.random() > 0.7) return;
@@ -168,7 +172,9 @@ const ChatInterface = ({ repairMode = false, selectedAction = null, selectedActi
         // Slower fall: Increased duration
         // Old: 8-15s
         // New: 12-20s
-        duration: 12 + Math.random() * 8
+        // Warp Speed: 2-4s
+        duration: isWarpSpeed ? (2 + Math.random() * 2) : (12 + Math.random() * 8),
+        isWarp: isWarpSpeed
       };
 
       setBackgroundParticles(prev => [...prev, newParticle]);
@@ -176,11 +182,11 @@ const ChatInterface = ({ repairMode = false, selectedAction = null, selectedActi
       // Cleanup
       setTimeout(() => {
         setBackgroundParticles(prev => prev.filter(p => p.id !== newParticle.id));
-      }, 20000); // Increased cleanup time to match new duration
-    }, 540); // Check every 540ms
+      }, isWarpSpeed ? 4000 : 20000); // Cleanup faster in warp speed
+    }, spawnInterval);
 
     return () => clearInterval(interval);
-  }, []);
+  }, [pipelineStatus.isRunning]);
 
   const handleMicClick = async () => {
     console.log('Mic button clicked');
@@ -345,6 +351,18 @@ const ChatInterface = ({ repairMode = false, selectedAction = null, selectedActi
                   'Plugin will reload in Loupedeck automatically'
                 ]
               });
+
+              // Reset workflow after success (short delay to show success state)
+              setTimeout(() => {
+                handleResetSelection();
+                setHasStarted(false);
+                setPipelineStatus({
+                  isRunning: false,
+                  stage: '',
+                  progress: 0,
+                  logs: []
+                });
+              }, 3000);
             } else {
               console.error('❌ Pipeline Failed:', data.logs);
               setPipelineStatus({
@@ -389,27 +407,33 @@ const ChatInterface = ({ repairMode = false, selectedAction = null, selectedActi
         {backgroundParticles.map((particle) => {
           // ... (keep existing particle rendering) ...
           const icons = [
-            <Code className="w-8 h-8 text-gray-100" />,
-            <Mail className="w-8 h-8 text-gray-100" />,
-            <Calendar className="w-8 h-8 text-gray-100" />,
-            <FileText className="w-8 h-8 text-gray-100" />,
-            <MessageSquare className="w-8 h-8 text-gray-100" />,
-            <Chrome className="w-8 h-8 text-gray-100" />,
-            <Terminal className="w-8 h-8 text-gray-100" />,
-            <Music className="w-8 h-8 text-gray-100" />
+            <Code className={`w-8 h-8 ${particle.isWarp ? 'text-cyan-300 drop-shadow-[0_0_8px_rgba(103,232,249,0.8)]' : 'text-gray-100'}`} />,
+            <Mail className={`w-8 h-8 ${particle.isWarp ? 'text-cyan-300 drop-shadow-[0_0_8px_rgba(103,232,249,0.8)]' : 'text-gray-100'}`} />,
+            <Calendar className={`w-8 h-8 ${particle.isWarp ? 'text-cyan-300 drop-shadow-[0_0_8px_rgba(103,232,249,0.8)]' : 'text-gray-100'}`} />,
+            <FileText className={`w-8 h-8 ${particle.isWarp ? 'text-cyan-300 drop-shadow-[0_0_8px_rgba(103,232,249,0.8)]' : 'text-gray-100'}`} />,
+            <MessageSquare className={`w-8 h-8 ${particle.isWarp ? 'text-cyan-300 drop-shadow-[0_0_8px_rgba(103,232,249,0.8)]' : 'text-gray-100'}`} />,
+            <Chrome className={`w-8 h-8 ${particle.isWarp ? 'text-cyan-300 drop-shadow-[0_0_8px_rgba(103,232,249,0.8)]' : 'text-gray-100'}`} />,
+            <Terminal className={`w-8 h-8 ${particle.isWarp ? 'text-cyan-300 drop-shadow-[0_0_8px_rgba(103,232,249,0.8)]' : 'text-gray-100'}`} />,
+            <Music className={`w-8 h-8 ${particle.isWarp ? 'text-cyan-300 drop-shadow-[0_0_8px_rgba(103,232,249,0.8)]' : 'text-gray-100'}`} />
           ];
           const randomIcon = icons[particle.id % icons.length];
+
+          const shouldVanish = pipelineStatus.isRunning && !particle.isWarp;
 
           return (
             <div
               key={particle.id}
-              className="absolute w-20 h-20 rounded-full border border-dashed border-gray-500/70 flex items-center justify-center bg-logi-dark/50 backdrop-blur-[1px]"
+              className={`absolute w-20 h-20 rounded-full border border-dashed flex items-center justify-center backdrop-blur-[1px] transition-all duration-300 ${
+                particle.isWarp 
+                  ? 'border-cyan-400/80 bg-cyan-900/30' 
+                  : 'border-gray-500/70 bg-logi-dark/50'
+              } ${shouldVanish ? '!opacity-0 duration-100' : ''}`}
               style={{
                 left: `${particle.x}%`,
                 top: '-50px',
-                animation: `fallDown ${particle.duration}s linear forwards`,
+                animation: `${particle.isWarp ? 'fallDownWarp' : 'fallDown'} ${particle.duration}s linear forwards`,
                 animationDelay: '0s',
-                opacity: 0
+                opacity: 0 // Animation handles opacity, but we ensure high visibility via colors
               }}
             >
               {randomIcon}
@@ -447,9 +471,8 @@ const ChatInterface = ({ repairMode = false, selectedAction = null, selectedActi
       {/* Main Content */}
       <div className={`flex-1 flex flex-col w-full max-w-4xl mx-auto z-10 transition-all duration-500 p-8 ${hasStarted || isPromptStage ? 'justify-between' : 'justify-center items-center'}`}>
 
-        {/* Step 1: Action Type Selection (Only when !hasStarted AND !isPromptStage) */}
-        {!hasStarted && !isPromptStage && (
-          <div className="w-full max-w-xl animate-fade-in space-y-8">
+        {/* Step 1: Action Type Selection */}
+        <div className={`w-full max-w-xl space-y-8 transition-all duration-500 ease-in-out absolute ${!hasStarted && !isPromptStage ? 'opacity-100 translate-y-0 relative pointer-events-auto' : 'opacity-0 -translate-y-10 pointer-events-none absolute'}`}>
             <div className="text-center mb-8">
               <h1 className="text-4xl font-bold text-white tracking-tight mb-2">
                 What would you like to automate?
@@ -476,8 +499,7 @@ const ChatInterface = ({ repairMode = false, selectedAction = null, selectedActi
               </div>
 
               {/* Application Search (Only if Application type) */}
-              {actionType === 'application' && (
-                <div className="relative w-full max-w-md mx-auto">
+              <div className={`relative w-full max-w-md mx-auto transition-all duration-300 ${actionType === 'application' ? 'opacity-100 translate-y-0' : 'opacity-0 -translate-y-4 pointer-events-none absolute'}`}>
                   <div className="relative">
                     {isFetchingApps ? (
                       <Loader2 className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-logi-subtext animate-spin" />
@@ -513,14 +535,12 @@ const ChatInterface = ({ repairMode = false, selectedAction = null, selectedActi
                     </div>
                   )}
                 </div>
-              )}
             </div>
           </div>
-        )}
 
         {/* Chat History (Only when hasStarted AND !isPromptStage) */}
         {hasStarted && !isPromptStage && (
-          <div className="flex-1 w-full overflow-y-auto scrollbar-hide pb-8">
+          <div className="flex-1 w-full overflow-y-auto scrollbar-hide pb-8 animate-fade-in">
             <div className="flex gap-4 mb-8">
               <div className="w-8 h-8 rounded-full bg-logi-teal flex items-center justify-center shrink-0">
                 <Sparkles className="w-5 h-5 text-white" />
@@ -532,9 +552,10 @@ const ChatInterface = ({ repairMode = false, selectedAction = null, selectedActi
           </div>
         )}
 
+
+
         {/* Pipeline Progress UI */}
-        {pipelineStatus.isRunning || pipelineStatus.stage === 'Complete!' || pipelineStatus.stage === 'Failed' || pipelineStatus.stage === 'Error' ? (
-          <div className="flex-1 w-full max-w-2xl mx-auto overflow-y-auto scrollbar-hide pb-8">
+        <div className={`flex-1 w-full max-w-2xl mx-auto overflow-y-auto scrollbar-hide pb-8 transition-all duration-500 ${pipelineStatus.isRunning || pipelineStatus.stage === 'Complete!' || pipelineStatus.stage === 'Failed' || pipelineStatus.stage === 'Error' ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10 pointer-events-none absolute'}`}>
             <div className="bg-logi-surface border border-white/10 rounded-2xl p-6 shadow-2xl">
               {/* Header */}
               <div className="flex items-center gap-3 mb-4">
@@ -583,14 +604,13 @@ const ChatInterface = ({ repairMode = false, selectedAction = null, selectedActi
               </div>
             </div>
           </div>
-        ) : null}
 
         {/* Spacer to push input down in prompt stage if no chat history */}
         {isPromptStage && !pipelineStatus.isRunning && <div className="flex-1" />}
 
         {/* Input Area (Step 2) */}
         {/* Visible if hasStarted OR isPromptStage */}
-        <div className={`w-full max-w-3xl relative transition-all duration-500 ${!hasStarted && !isPromptStage ? 'translate-y-20 opacity-0 pointer-events-none' : 'translate-y-0 opacity-100'}`}>
+        <div className={`w-full max-w-3xl relative transition-all duration-500 ${(!hasStarted && !isPromptStage) || pipelineStatus.isRunning ? 'translate-y-20 opacity-0 pointer-events-none' : 'translate-y-0 opacity-100'}`}>
 
           {/* Selected Context Indicator (Above Input) */}
           {isPromptStage && !repairMode && (
